@@ -1,0 +1,11 @@
+{
+  "name": "devre",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 4310",
+    "test": "node --test",
+    "zip": "mkdir -p dist && rm -f dist/devre.zip && zip -qr dist/devre.zip index.html css js lang"
+  }
+}
