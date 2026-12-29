@@ -6,12 +6,13 @@ import { bulb } from './bulb.js';
 import { rheostat } from './rheostat.js';
 import { pushButton } from './button.js';
 import { motor } from './motor.js';
+import { gate } from './gate.js';
 
 /** A bend or a branch in the wiring. */
 const junction = { terminals: [{ x: 0, y: 0 }], defaults: {}, controls: [], draw: () => '' };
 
-export const PARTS = { battery, supply, switch: switchPart, button: pushButton, resistor, rheostat, led, bulb, motor, junction };
-export const PALETTE = ['battery', 'supply', 'switch', 'button', 'resistor', 'rheostat', 'led', 'bulb', 'motor'];
+export const PARTS = { battery, supply, switch: switchPart, button: pushButton, resistor, rheostat, led, bulb, motor, gate, junction };
+export const PALETTE = ['battery', 'supply', 'switch', 'button', 'resistor', 'rheostat', 'led', 'bulb', 'motor', 'gate'];
 export const GRID = 20;
 
 export function rotate({ x, y }, quarterTurns) {
@@ -19,15 +20,19 @@ export function rotate({ x, y }, quarterTurns) {
   return { x: x || 0, y: y || 0 };
 }
 
+/** Terminals of a part; for some types they depend on its settings. */
+export const terminalsOf = ({ type, props }) => PARTS[type].terminalsFor?.(props) ?? PARTS[type].terminals;
+
 export function terminalPos(part, index) {
-  const o = rotate(PARTS[part.type].terminals[index], part.rot);
+  const o = rotate(terminalsOf(part)[index], part.rot);
   return { x: part.x + o.x, y: part.y + o.y };
 }
 
 /** Direction a wire should leave the terminal in, or null for junctions. */
 export function terminalDir(part, index) {
-  const t = PARTS[part.type].terminals[index];
-  return t.x ? rotate({ x: Math.sign(t.x), y: 0 }, part.rot) : null;
+  const { x, y } = terminalsOf(part)[index];
+  if (!x && !y) return null;
+  return rotate(Math.abs(x) >= Math.abs(y) ? { x: Math.sign(x), y: 0 } : { x: 0, y: Math.sign(y) }, part.rot);
 }
 
 export function partBox(part) {

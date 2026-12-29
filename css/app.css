@@ -50,14 +50,14 @@ button[aria-pressed="true"] { background: var(--accent); border-color: var(--acc
 #mission.solved { background: #d5f2df; }
 
 #palette {
-  grid-area: palette; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px;
+  grid-area: palette; display: flex; flex-direction: column; gap: 4px; padding: 6px;
   overflow: auto; scrollbar-width: thin; border-right: 1px solid var(--line);
 }
 #palette button {
-  flex: none; display: grid; justify-items: center; gap: 1px; padding: 4px; line-height: 1.2; font-size: .82rem;
+  flex: none; display: grid; justify-items: center; gap: 0; padding: 2px; line-height: 1.2; font-size: .82rem;
   touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
 }
-#palette svg { width: 72px; height: 38px; pointer-events: none; }
+#palette svg { width: 72px; height: 33px; pointer-events: none; }
 #palette .lead { stroke: #8b948f; }
 
 main { grid-area: main; position: relative; overflow: hidden; background: var(--mat); }
@@ -71,6 +71,7 @@ main { grid-area: main; position: relative; overflow: hidden; background: var(--
 
 .lead { stroke: #c9d1cd; stroke-width: 4; stroke-linecap: round; fill: none; }
 .on-part { font: 700 15px system-ui, sans-serif; text-anchor: middle; }
+.small { font-size: 11px; }
 .part { cursor: grab; }
 .part.switch, .part.button { cursor: pointer; }
 .part-hit { fill: transparent; stroke: transparent; stroke-width: 2; }
@@ -122,6 +123,11 @@ button.tip { pointer-events: auto; }
 .readings div { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; background: var(--ink); color: #fff; }
 .readings dt { font-size: .75rem; color: #b9c8c2; }
 .readings dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: .95rem; }
+.truth { width: 100%; border-collapse: collapse; text-align: center; font-variant-numeric: tabular-nums; font-size: .92rem; }
+.truth th, .truth td { padding: 3px 0; border: 1px solid var(--line); }
+.truth th { width: 15%; background: var(--ink); color: #fff; }
+.truth tr:last-child td { font-weight: 700; }
+.truth .now { background: #ffd25e; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
 legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-size: .92rem; }
 .chips, .actions { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -166,7 +172,7 @@ dialog::backdrop { background: #0b2620b3; }
   .group { gap: 4px; }
   #palette { flex-direction: row; border: 0; border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
   #palette { gap: 3px; padding-inline: 4px; }
-  #palette button { flex: 1 0 36px; min-height: 52px; padding: 0 1px; place-items: center; touch-action: pan-x; -webkit-touch-callout: none; }
+  #palette button { flex: 1 0 32px; min-height: 52px; padding: 0 1px; place-items: center; touch-action: pan-x; -webkit-touch-callout: none; }
   #palette span { display: none; }
   /* Without the leads the drawing itself can be larger. */
   #palette .lead { display: none; }
@@ -179,6 +185,8 @@ dialog::backdrop { background: #0b2620b3; }
   #panel legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #panel .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 5px; margin: -5px; }
   #panel .chips button { flex: none; }
+  #panel .kinds { gap: 4px; }
+  #panel .kinds button { flex: 1 0 auto; padding: 0 6px; }
   #panel fieldset:has(.custom) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   /* The fading edge shows that more values follow; the padding keeps the last one clear. */
   #panel fieldset:has(.custom) .chips { padding-right: 26px; mask-image: linear-gradient(to left, transparent, #000 26px); }

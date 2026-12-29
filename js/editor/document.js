@@ -1,4 +1,4 @@
-import { GRID, PARTS } from '../parts/index.js';
+import { GRID, PARTS, terminalsOf } from '../parts/index.js';
 
 export const WIRE_COLORS = { red: '#e2503f', blue: '#4b86d8', orange: '#e79a3c', green: '#4fb06d', gray: '#9aa7a2' };
 const MAX_COORDINATE = 20000;
@@ -25,7 +25,7 @@ export function normalize(raw) {
   const wires = [];
   const ids = new Set(parts.keys());
   const end = (e) => (Array.isArray(e) && parts.has(e[0]) && Number.isInteger(e[1])
-    && PARTS[parts.get(e[0]).type].terminals[e[1]] ? [e[0], e[1]] : null);
+    && terminalsOf(parts.get(e[0]))[e[1]] ? [e[0], e[1]] : null);
   for (const w of raw.wires) {
     const a = end(w?.a), b = end(w?.b);
     if (!a || !b || typeof w.id !== 'string' || !/^\w{1,20}$/.test(w.id) || ids.has(w.id)) return null;
@@ -41,7 +41,8 @@ function cleanProps(def, raw) {
     const value = raw?.[c.prop];
     const ok = c.kind === 'toggle' ? typeof value === 'boolean'
       : c.kind === 'swatches' ? c.values.some(([k]) => k === value)
-        : Number.isFinite(value);
+        : c.kind === 'choice' ? c.values.includes(value)
+          : Number.isFinite(value);
     if (ok) props[c.prop] = typeof value === 'number' ? Math.min(c.max, Math.max(c.min, value)) : value;
   }
   if (def.stress && raw?.burned === true) props.burned = true;

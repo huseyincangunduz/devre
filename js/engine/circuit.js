@@ -1,4 +1,4 @@
-import { PARTS, terminalPos } from '../parts/index.js';
+import { PARTS, terminalPos, terminalsOf } from '../parts/index.js';
 import { MIN_AMPS } from './limits.js';
 import { solve } from './solver.js';
 
@@ -11,7 +11,7 @@ export const WIRE_OHMS = 0.01;
 export function analyze(doc) {
   const burnedNow = [];
   for (;;) {
-    const result = solveDocument(doc);
+    const result = settle(doc);
     let worst = null, ratio = 1;
     for (const part of doc.parts) {
       const stress = PARTS[part.type].stress?.(part.props, result.parts.get(part.id)) ?? 0;
@@ -23,12 +23,29 @@ export function analyze(doc) {
   }
 }
 
+/**
+ * Solves until every logic gate's output agrees with its inputs. Updating all
+ * gates at once is quick for chains; loops such as latches may then flip back
+ * and forth, so afterwards gates change one at a time.
+ */
+function settle(doc) {
+  const gates = doc.parts.filter((p) => PARTS[p.type].measure);
+  const together = gates.length + 2, total = together + 4 * gates.length + 8;
+  for (let round = 0; ; round++) {
+    const result = solveDocument(doc);
+    const wrong = gates.filter((p) => (p.props.out ?? null) !== result.parts.get(p.id).next);
+    if (!wrong.length) return result;
+    if (round >= total) return { ...result, unstable: wrong[0] };
+    for (const p of round < together ? wrong : wrong.slice(0, 1)) p.props.out = result.parts.get(p.id).next;
+  }
+}
+
 function solveDocument(doc) {
   let count = 0;
   const byPosition = new Map();
   const nodes = new Map();
   for (const part of doc.parts) {
-    nodes.set(part.id, PARTS[part.type].terminals.map((_, k) => {
+    nodes.set(part.id, terminalsOf(part).map((_, k) => {
       const { x, y } = terminalPos(part, k);
       const key = `${x},${y}`;
       // Terminals that sit on the same point touch each other.
@@ -52,9 +69,15 @@ function solveDocument(doc) {
   const s = solve(count, elements);
   const parts = new Map();
   for (const part of doc.parts) {
-    const [a, b] = nodes.get(part.id);
+    const own = nodes.get(part.id), [a, b] = own;
     if (b === undefined) { parts.set(part.id, { v: 0, i: 0, p: 0, island: s.island[a] }); continue; }
     const at = firstElement.get(part.id);
+    const { measure } = PARTS[part.type];
+    if (measure) {
+      const volts = (x, y) => (s.island[own[x]] === s.island[own[y]] ? s.v[own[x]] - s.v[own[y]] : null);
+      parts.set(part.id, measure(part.props, volts, s.i[at]));
+      continue;
+    }
     // Between separate islands the voltage is undefined, not zero.
     const v = s.island[a] === s.island[b] ? s.v[a] - s.v[b] : null;
     const i = at === undefined ? 0 : s.i[at];
@@ -64,10 +87,11 @@ function solveDocument(doc) {
   return { parts, wires, converged: s.converged };
 }
 
-function findTips(doc, { parts, converged }) {
+function findTips(doc, { parts, converged, unstable }) {
   const tips = [];
   const add = (level, code, part) => tips.push({ level, code, id: part?.id });
   if (!converged) add('warn', 'noConverge');
+  if (unstable) add('warn', 'gateUnstable', unstable);
 
   for (const part of doc.parts) {
     const r = parts.get(part.id);

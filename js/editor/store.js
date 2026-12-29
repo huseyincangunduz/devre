@@ -1,5 +1,5 @@
 import { analyze } from '../engine/circuit.js';
-import { GRID, PARTS } from '../parts/index.js';
+import { GRID, PARTS, terminalsOf } from '../parts/index.js';
 import { normalize } from './document.js';
 
 const STORAGE_KEY = 'devre.v1';
@@ -50,6 +50,7 @@ export class Store {
   endMerge() { this.#mergeKey = null; }
 
   refresh() {
+    this.#dropLooseWires();
     this.#dropLooseJunctions();
     this.result = analyze(this.doc);
     if (this.selected && !this.part(this.selected) && !this.wire(this.selected)) this.selected = null;
@@ -100,7 +101,7 @@ export class Store {
 
   /** Turns a part around in place: wires stay put but meet the other terminal. */
   flip(id) {
-    if (!PARTS[this.part(id)?.type]?.box) return;
+    if (!this.part(id) || terminalsOf(this.part(id)).length !== 2) return;
     this.edit((d) => {
       this.part(id).rot = (this.part(id).rot + 2) % 4;
       for (const end of d.wires.flatMap((w) => [w.a, w.b])) if (end[0] === id) end[1] = 1 - end[1];
@@ -166,6 +167,12 @@ export class Store {
       if (next) return next.color;
     }
     return 'orange';
+  }
+
+  /** A gate changed to NOT no longer has its second input. */
+  #dropLooseWires() {
+    const exists = ([id, k]) => terminalsOf(this.part(id))[k];
+    this.doc.wires = this.doc.wires.filter((w) => exists(w.a) && exists(w.b));
   }
 
   #dropLooseJunctions() {

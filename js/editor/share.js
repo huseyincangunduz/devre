@@ -19,6 +19,7 @@ export const isShared = (hash) => hash.startsWith(PREFIX);
 /** Hash part of a link, or null when the circuit is too large to share. */
 export async function encode(doc) {
   if (doc.parts.length > MAX_PARTS || doc.wires.length > MAX_WIRES) return null;
+  doc = normalize(doc); // drops worked-out state such as gate outputs
   const index = new Map(doc.parts.map((p, k) => [p.id, k]));
   const p = doc.parts.map(({ type, x, y, rot, props }) => {
     const row = [type, x / GRID, y / GRID, rot];

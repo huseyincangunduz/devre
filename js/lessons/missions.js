@@ -20,6 +20,35 @@ function everySwitching(doc) {
   });
 }
 
+/** Two switches, a powered gate and an LED; optionally with the inputs wired. */
+function gateDoc(kind, inputsWired) {
+  const wires = [
+    wire('w1', ['b', 0], ['t', 0], 'red'), wire('w2', ['t', 0], ['s', 0], 'red'), wire('w3', ['s', 0], ['g', 2], 'red'),
+    wire('w4', ['g', 3], ['b', 1], 'blue'), wire('w5', ['g', 1], ['r', 0], 'green'), wire('w6', ['r', 1], ['l', 0], 'green'),
+    wire('w7', ['l', 1], ['b', 1], 'blue'), wire('w8', ['s', 1], ['g', 0]), wire('w9', ['t', 1], ['g', 4]),
+  ];
+  return {
+    parts: [
+      part('b', 'battery', 0, 180, { v: 9 }), part('g', 'gate', 60, 0, { kind }),
+      part('s', 'switch', -140, -60, { closed: false }), part('t', 'switch', -140, 60, { closed: false }),
+      part('r', 'resistor', 220, 0, { r: 470 }), { ...part('l', 'led', 320, 60, { color: 'yellow' }), rot: 1 },
+    ],
+    wires: inputsWired ? wires : wires.slice(0, 7),
+  };
+}
+
+/** True when a gate runs and some LED follows `rule(closed, total)` for two switches. */
+function gateRule(doc, rule) {
+  if (!intact(doc) || ofType(doc, 'switch').length !== 2) return false;
+  const states = everySwitching(doc);
+  const running = (s) => ofType(s.doc, 'gate').some((p) => p.props.out !== null && p.props.out !== undefined);
+  return states.every(running) && ofType(doc, 'led').some(({ id }) => states.every((s) => {
+    const switches = ofType(s.doc, 'switch');
+    const lit = level(s.doc.parts.find((p) => p.id === id), s.result) > 0.3;
+    return lit === rule(switches.filter((p) => p.props.closed).length, switches.length);
+  }));
+}
+
 /** Texts are `mission.<key>` with `.goal`, `.hint` and `.done`. */
 export const MISSIONS = [
   {
@@ -96,5 +125,15 @@ export const MISSIONS = [
       wires: [wire('w1', ['b', 0], ['m', 0], 'red'), wire('w2', ['m', 1], ['b', 1], 'blue')],
     },
     check: (doc, r) => intact(doc) && ofType(doc, 'motor').some((p) => PARTS.motor.spin(p.props, r.parts.get(p.id)) < 0),
+  },
+  {
+    key: 'twoKeys',
+    doc: gateDoc('and', false),
+    check: (doc) => gateRule(doc, (closed, total) => closed === total),
+  },
+  {
+    key: 'stairs',
+    doc: gateDoc('or', true),
+    check: (doc) => gateRule(doc, (closed) => closed === 1),
   },
 ];

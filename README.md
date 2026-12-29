@@ -29,6 +29,7 @@ Devre, URL'de `#d=` sonrasında durur; backend yoktur ve bu kısım sunucuya gö
 - LED: renge göre 20 mA'de 2,0–3,2 V. 27 mA üstünde uyarır, 60 mA üstünde yanar.
 - Ampul: 6 V, 0,5 W, sabit dirençli (gerçekte ısındıkça direnci artar). 1,25 W üstünde patlar.
 - Motor: sabit 60 Ω yük; hızı voltajla orantılı, 18 V üstünde yanar.
+- Mantık kapısı: 2-15 V ile beslenir, eşik beslemenin yarısı, çıkış direnci 50 Ω, girişler içeriden 100 kΩ ile − ucuna bağlı. Gecikme yok; geri beslemeli devrelerde kapılar sırayla güncellenir.
 - Akım yönü + uçtan − uca gösterilir. Yalnızca doğru akım, zamana bağlı davranış yok.
 
 ## tkfn

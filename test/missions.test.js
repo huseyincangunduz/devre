@@ -4,6 +4,7 @@ import { analyze } from '../js/engine/circuit.js';
 import { MISSIONS } from '../js/lessons/missions.js';
 import { EXAMPLES } from '../js/lessons/examples.js';
 import { PARTS } from '../js/parts/index.js';
+import { GATES } from '../js/parts/gate.js';
 import { Store } from '../js/editor/store.js';
 import tr from '../lang/tr.js';
 import en from '../lang/en.js';
@@ -31,6 +32,8 @@ const SOLUTIONS = {
     add(d, 't', 'switch', 100, { closed: false });
     d.wires.push(W('a', ['b', 0], ['s', 0]), W('c', ['b', 0], ['t', 0]), W('e', ['s', 1], ['r', 0]), W('f', ['t', 1], ['q', 0]));
   },
+  twoKeys: (d) => d.wires.push(W('a', ['s', 1], ['g', 0]), W('c', ['t', 1], ['g', 4])),
+  stairs: (d) => swap(d, 'g', { kind: 'xor' }),
   reverse: (d) => { const s = new Store(); s.doc = d; s.flip('m'); },
 };
 
@@ -80,6 +83,7 @@ test('both languages have the same texts and cover every part and lesson', () =>
     ...Object.entries(PARTS).filter(([, p]) => p.stress).map(([k]) => `tip.burned.${k}`),
     ...Object.entries(PARTS).filter(([, p]) => p.controls.length).map(([k]) => `prop.${k}`),
     ...EXAMPLES.flatMap(({ key }) => [`example.${key}`, `example.${key}.text`]),
+    ...Object.keys(GATES).map((k) => `gate.${k}`),
     ...MISSIONS.flatMap(({ key }) => ['', '.goal', '.hint', '.done'].map((s) => `mission.${key}${s}`)),
   ];
   assert.deepEqual(needed.filter((k) => !tr[k]), []);

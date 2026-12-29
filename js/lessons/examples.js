@@ -1,9 +1,12 @@
-const part = (id, type, x, y, props = {}, rot = 0) => ({ id, type, x, y, rot, props });
+import { PARTS } from '../parts/index.js';
+
+const part = (id, type, x, y, props = {}, rot = 0) =>
+  ({ id, type, x, y, rot, props: { ...PARTS[type].defaults, ...props } });
 const wire = (from, to, color = 'orange') => {
-  const end = (s) => [s.slice(0, -1), s.endsWith('+') ? 0 : 1];
+  const end = (s) => (Array.isArray(s) ? s : [s.slice(0, -1), s.endsWith('+') ? 0 : 1]);
   return { a: end(from), b: end(to), color };
 };
-/** In wire(): "x+" is the first terminal of part x, "x-" the second. */
+/** In wire(): "x+" is the first terminal of part x, "x-" the second; [x, n] names any. */
 const example = (key, parts, wires) => ({
   key,
   doc: { parts, wires: wires.map((w, k) => ({ id: `w${k + 1}`, ...w })) },
@@ -40,5 +43,29 @@ export const EXAMPLES = [
   ], [
     wire('b+', 's+', 'red'), wire('s-', 'r+'), wire('r-', 'l+'), wire('l-', 'b-', 'blue'),
     wire('s+', 't+', 'red'), wire('t-', 'q+'), wire('q-', 'm+'), wire('m-', 'l-', 'blue'),
+  ]),
+
+  // Gate terminals: 0 A, 1 Q, 2 +, 3 −, 4 B.
+  example('gate', [
+    part('b', 'battery', 0, 180, { v: 9 }), part('g', 'gate', 60, 0, { kind: 'or' }),
+    part('s', 'switch', -140, -60, { closed: false }), part('t', 'switch', -140, 60, { closed: false }),
+    part('r', 'resistor', 220, 0, { r: 470 }), part('l', 'led', 320, 60, { color: 'green' }, 1),
+  ], [
+    wire('b+', 't+', 'red'), wire('t+', 's+', 'red'), wire('s+', ['g', 2], 'red'), wire(['g', 3], 'b-', 'blue'),
+    wire('s-', ['g', 0]), wire('t-', ['g', 4]), wire(['g', 1], 'r+', 'green'), wire('r-', 'l+', 'green'), wire('l-', 'b-', 'blue'),
+  ]),
+
+  // Two NOR gates feeding each other: an SR latch.
+  example('latch', [
+    part('b', 'battery', 0, 300, { v: 9 }),
+    part('h', 'gate', 60, 120, { kind: 'nor' }), part('g', 'gate', 60, -100, { kind: 'nor' }),
+    part('o', 'button', -180, -120), part('s', 'button', -180, 140),
+    part('r', 'resistor', 260, -100, { r: 470 }), part('l', 'led', 360, -40, { color: 'red' }, 1),
+  ], [
+    wire('b+', 's+', 'red'), wire('s+', 'o+', 'red'), wire('o+', ['g', 2], 'red'), wire(['g', 2], ['h', 2], 'red'),
+    wire('o-', ['g', 0]), wire('s-', ['h', 4]),
+    wire(['g', 1], ['h', 0], 'green'), wire(['h', 1], ['g', 4], 'gray'),
+    wire(['g', 1], 'r+', 'green'), wire('r-', 'l+', 'green'), wire('l-', 'b-', 'blue'),
+    wire(['h', 3], 'b-', 'blue'), wire(['g', 3], ['h', 3], 'blue'),
   ]),
 ];

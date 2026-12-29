@@ -1,4 +1,4 @@
-import { PARTS, terminalDir, terminalPos } from '../parts/index.js';
+import { terminalDir, terminalPos, terminalsOf } from '../parts/index.js';
 import { nearestOn, pathData, route } from './route.js';
 import { snap } from './store.js';
 
@@ -172,7 +172,7 @@ export class Input {
     const at = this.view.toWorld(e.clientX, e.clientY), reach = Math.max(16, 20 / this.view.camera.k);
     let best = null, distance = reach;
     for (const p of this.store.doc.parts) {
-      PARTS[p.type].terminals.forEach((_, k) => {
+      terminalsOf(p).forEach((_, k) => {
         if (except && except[0] === p.id && except[1] === k) return;
         const t = terminalPos(p, k), d = Math.hypot(t.x - at.x, t.y - at.y);
         if (d < distance) { best = { at: [p.id, k], x: t.x, y: t.y, dir: terminalDir(p, k) }; distance = d; }

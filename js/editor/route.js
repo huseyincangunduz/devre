@@ -1,4 +1,4 @@
-import { partBox, terminalDir, terminalPos } from '../parts/index.js';
+import { PARTS, partBox, terminalDir, terminalPos, terminalsOf } from '../parts/index.js';
 
 const STUB = 20;
 
@@ -6,7 +6,10 @@ const STUB = 20;
 export function routeAll(doc) {
   const byId = new Map(doc.parts.map((p) => [p.id, p]));
   const boxes = doc.parts.map(partBox).filter(Boolean);
-  const terminals = doc.parts.flatMap((p) => (p.type === 'junction' ? [terminalPos(p, 0)] : [terminalPos(p, 0), terminalPos(p, 1)]));
+  // The value under a part is text only, so crossing it is merely discouraged.
+  const labels = doc.parts.filter((p) => partBox(p) && p.rot % 2 === 0 && !PARTS[p.type].hideReading)
+    .map((p) => { const b = partBox(p); return { x1: p.x - 45, x2: p.x + 45, y1: b.y2, y2: b.y2 + 24 }; });
+  const terminals = doc.parts.flatMap((p) => terminalsOf(p).map((_, k) => terminalPos(p, k)));
   const placed = [];
   const routes = new Map();
   for (const w of doc.wires) {
@@ -14,7 +17,7 @@ export function routeAll(doc) {
     const path = route(
       { ...terminalPos(pa, w.a[1]), dir: terminalDir(pa, w.a[1]) },
       { ...terminalPos(pb, w.b[1]), dir: terminalDir(pb, w.b[1]) },
-      { boxes, terminals, placed },
+      { boxes, labels, terminals, placed },
     );
     placed.push(...segments(path));
     routes.set(w.id, path);
@@ -23,14 +26,14 @@ export function routeAll(doc) {
 }
 
 /** Tries simple H/V shapes between two ends and keeps the cheapest one. */
-export function route(a, b, { boxes = [], terminals = [], placed = [] } = {}) {
+export function route(a, b, { boxes = [], labels = [], terminals = [], placed = [] } = {}) {
   let best = null, bestCost = Infinity;
   for (const s of stubs(a)) {
     for (const e of stubs(b)) {
       for (const middle of shapes(s, e)) {
         const path = tidy([a, s, ...middle, e, b]);
         if (!path) continue;
-        const cost = price(path, a, b, boxes, terminals, placed);
+        const cost = price(path, a, b, { boxes, labels, terminals, placed });
         if (cost < bestCost) { best = path; bestCost = cost; }
       }
     }
@@ -70,19 +73,20 @@ function tidy(points) {
 
 export const segments = (path) => path.slice(1).map((q, k) => [path[k], q]);
 
-function price(path, a, b, boxes, terminals, placed) {
+function price(path, a, b, { boxes, labels, terminals, placed }) {
   const parts = segments(path);
   let cost = (path.length - 2) * 25;
   const leaving = (from, to, dir) => {
     if (!dir) return 0;
     const dot = Math.sign(to.x - from.x) * dir.x + Math.sign(to.y - from.y) * dir.y;
-    return dot > 0 ? 0 : dot === 0 ? 60 : 400;
+    return dot > 0 ? 0 : dot === 0 ? 90 : 400;
   };
   cost += leaving(path[0], path[1], a.dir) + leaving(path.at(-1), path.at(-2), b.dir);
   for (const [p, q] of parts) {
     const x1 = Math.min(p.x, q.x), x2 = Math.max(p.x, q.x), y1 = Math.min(p.y, q.y), y2 = Math.max(p.y, q.y);
     cost += x2 - x1 + y2 - y1;
     for (const o of boxes) if (x2 > o.x1 && x1 < o.x2 && y2 > o.y1 && y1 < o.y2) cost += 300;
+    for (const o of labels) if (x2 > o.x1 && x1 < o.x2 && y2 > o.y1 && y1 < o.y2) cost += 60;
     for (const t of terminals) {
       const own = (t.x === a.x && t.y === a.y) || (t.x === b.x && t.y === b.y);
       if (!own && t.x >= x1 && t.x <= x2 && t.y >= y1 && t.y <= y2) cost += 200;

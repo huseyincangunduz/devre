@@ -1,5 +1,5 @@
 import { MIN_AMPS } from '../engine/limits.js';
-import { PARTS, partBox, terminalPos } from '../parts/index.js';
+import { PARTS, partBox, terminalDir, terminalPos, terminalsOf } from '../parts/index.js';
 import { WIRE_COLORS } from './document.js';
 import { pathData, routeAll } from './route.js';
 
@@ -59,7 +59,11 @@ export class View {
   fit() {
     this.autoFit = true;
     const { width, height } = this.svg.getBoundingClientRect();
-    const boxes = this.store.doc.parts.flatMap((p) => [partBox(p), ...PARTS[p.type].terminals.map((_, k) => {
+    // Room for the tip above and for values written beside upright parts.
+    const top = 44, valueWidth = 70;
+    const beside = (p) => p.rot % 2 && partBox(p) && !PARTS[p.type].hideReading
+      ? { ...partBox(p), x2: partBox(p).x2 + valueWidth } : null;
+    const boxes = this.store.doc.parts.flatMap((p) => [partBox(p), beside(p), ...terminalsOf(p).map((_, k) => {
       const { x, y } = terminalPos(p, k);
       return { x1: x, y1: y, x2: x, y2: y };
     })]).filter(Boolean);
@@ -67,8 +71,8 @@ export class View {
       x1: Math.min(...boxes.map((o) => o.x1)) - 50, y1: Math.min(...boxes.map((o) => o.y1)) - 40,
       x2: Math.max(...boxes.map((o) => o.x2)) + 50, y2: Math.max(...boxes.map((o) => o.y2)) + 60,
     } : { x1: -200, y1: -150, x2: 200, y2: 150 };
-    const k = Math.min(1.5, Math.max(0.3, Math.min(width / (b.x2 - b.x1), height / (b.y2 - b.y1))));
-    this.camera = { k, x: width / 2 - (k * (b.x1 + b.x2)) / 2, y: height / 2 - (k * (b.y1 + b.y2)) / 2 };
+    const k = Math.min(1.5, Math.max(0.3, Math.min(width / (b.x2 - b.x1), (height - top) / (b.y2 - b.y1))));
+    this.camera = { k, x: width / 2 - (k * (b.x1 + b.x2)) / 2, y: (height + top) / 2 - (k * (b.y1 + b.y2)) / 2 };
     this.applyCamera();
   }
 
@@ -120,19 +124,19 @@ export class View {
     const body = el('g', { class: 'body' }, g);
     const b = def.box;
     if (b) el('rect', { class: 'part-hit', x: b.x - 6, y: b.y - 6, width: b.w + 12, height: b.h + 12, rx: 10 }, g);
-    const terminals = def.terminals.map((t, k) => {
+    const terminals = terminalsOf(p).map((t, k) => {
       const c = el('g', { class: 'terminal', 'data-terminal': k, transform: `translate(${t.x} ${t.y})`, tabindex: 0, role: 'button' }, g);
       el('circle', { class: 'terminal-hit', r: 17 }, c);
       el('circle', { class: 'terminal-dot', r: def.box ? 6 : 5 }, c);
       return c;
     });
-    const signs = def.terminals.map((t) => t.sign && Object.assign(el('text', { class: 'sign' }, this.labelLayer), { textContent: t.sign }));
+    const signs = terminalsOf(p).map((t) => t.sign && Object.assign(el('text', { class: 'sign' }, this.labelLayer), { textContent: t.sign }));
     const label = el('text', { class: 'reading' }, this.labelLayer);
     return { g, glow, body, terminals, signs, label, drawn: '', remove: () => [g, label, ...signs].forEach((n) => n?.remove()) };
   }
 
   #drawPart(p, node, selected, alert) {
-    const def = PARTS[p.type], r = this.store.result.parts.get(p.id), { i18n } = this;
+    const def = PARTS[p.type], pins = terminalsOf(p), r = this.store.result.parts.get(p.id), { i18n } = this;
     node.g.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${p.rot * 90})`);
     node.g.classList.toggle('selected', p.id === selected);
     node.g.dataset.alert = alert ?? '';
@@ -147,21 +151,22 @@ export class View {
     }
     node.spin = (r && def.spin?.(p.props, r)) || 0;
     node.terminals.forEach((t, k) => t.setAttribute('aria-label',
-      `${i18n.t(`part.${p.type}`)}, ${i18n.t('terminal')} ${def.terminals[k].sign ?? k + 1}`));
+      `${i18n.t(`part.${p.type}`)}, ${i18n.t('terminal')} ${pins[k].sign ?? k + 1}`));
+    node.terminals.forEach((t, k) => t.setAttribute('transform', `translate(${pins[k].x} ${pins[k].y})`));
     if (!def.box) return;
 
     const upright = p.rot % 2 === 1;
-    def.terminals.forEach((t, k) => {
+    pins.forEach((_, k) => {
       if (!node.signs[k]) return;
-      const at = terminalPos(p, k);
+      const at = terminalPos(p, k), dir = terminalDir(p, k);
       // Beside the lead, clear of a wire leaving the terminal.
-      node.signs[k].setAttribute('x', upright ? at.x + 14 : at.x + 10 * Math.sign(p.x - at.x));
-      node.signs[k].setAttribute('y', upright ? at.y + 5 + 10 * Math.sign(p.y - at.y) : at.y - 11);
+      node.signs[k].setAttribute('x', dir.y ? at.x + 14 : at.x - 10 * dir.x);
+      node.signs[k].setAttribute('y', dir.y ? at.y + 5 - 10 * dir.y : at.y - 11);
     });
-    const box = partBox(p), text = r ? reading(r, i18n) : '';
+    const box = partBox(p), text = !r ? '' : def.hideReading ? `Q = ${Number(p.props.out === true)}` : reading(r, i18n);
     node.g.setAttribute('aria-label', `${i18n.t(`part.${p.type}`)}, ${text}`);
     node.label.textContent = text;
-    node.label.toggleAttribute('hidden', !this.options.values);
+    node.label.toggleAttribute('hidden', !this.options.values || Boolean(def.hideReading));
     node.label.setAttribute('x', upright ? box.x2 + 10 : p.x);
     node.label.setAttribute('y', upright ? p.y + 5 : box.y2 + 19);
     node.label.setAttribute('text-anchor', upright ? 'start' : 'middle');
@@ -216,7 +221,8 @@ function sync(nodes, items, create) {
   for (const [id, node] of nodes) if (!ids.has(id)) { node.remove(); nodes.delete(id); }
   // Loading another circuit can reuse an id for a different part type.
   for (const o of items) {
-    if (nodes.has(o.id) && nodes.get(o.id).type !== o.type) { nodes.get(o.id).remove(); nodes.delete(o.id); }
-    if (!nodes.has(o.id)) nodes.set(o.id, Object.assign(create(o), { type: o.type }));
+    const shape = o.type && `${o.type} ${terminalsOf(o).length}`;
+    if (nodes.has(o.id) && nodes.get(o.id).shape !== shape) { nodes.get(o.id).remove(); nodes.delete(o.id); }
+    if (!nodes.has(o.id)) nodes.set(o.id, Object.assign(create(o), { shape }));
   }
 }
