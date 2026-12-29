@@ -75,4 +75,11 @@ export default {
   'mission.reverse': 'Other way round', 'mission.reverse.goal': 'The motor turns clockwise. Make it turn the other way.',
   'mission.reverse.hint': 'Current must pass through the motor the other way. Swap the ends of the battery or the motor.',
   'mission.reverse.done': 'Reversing the current reversed the motor. Toy cars drive backwards this way.',
+  share: 'Share', shareTitle: 'Share this circuit', shareLink: 'Link to the circuit', shareCopy: 'Copy link', shareSend: 'Send',
+  shareAbout: 'Anyone who opens the link sees the circuit as it is now. Later changes need a new link.',
+  shareCopied: 'Copied.', shareCopyFailed: 'That did not work. Select the link and copy it yourself.',
+  shareTooLarge: 'This circuit is too large for a link. At most {n} parts can be shared.',
+  'tip.shared': 'You are viewing a shared circuit. Change it freely; your own circuit is kept under “Example circuits”.',
+  'tip.badLink': 'The circuit in the link could not be opened. The link may be incomplete.',
+  'example.previous': 'My previous circuit', 'example.previous.text': 'What you were working on before opening the shared circuit.',
 };

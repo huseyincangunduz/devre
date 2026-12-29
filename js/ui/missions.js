@@ -35,6 +35,15 @@ export class Missions {
     this.#save();
   }
 
+  /** Hides the mission for a shared circuit, without forgetting it. */
+  pause() {
+    this.#active = null;
+    this.render();
+  }
+
+  /** The shared circuit was adopted: a paused mission does not belong to it. */
+  settle() { if (!this.#active) this.#save(); }
+
   /** Call after every solve. A solved mission stays solved while you play on. */
   check() {
     const mission = MISSIONS.find((m) => m.key === this.#active);

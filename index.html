@@ -40,7 +40,10 @@
       <button id="toggle-values" type="button" data-t="values"></button>
       <button id="toggle-flow" type="button" data-t="flow"></button>
     </div>
+    <div id="canvas-actions" class="group">
+    <button id="open-share" type="button" data-t="share"></button>
     <button id="fit" type="button" class="icon" data-t-label="fit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    </div>
   </main>
   <aside id="panel" hidden></aside>
   <dialog id="missions" aria-labelledby="missions-title">
@@ -50,6 +53,16 @@
   <dialog id="examples" aria-labelledby="examples-title">
     <header><h2 id="examples-title" data-t="examples"></h2><button type="button" class="close" data-t-label="close">×</button></header>
     <div id="example-list" class="cards"></div>
+  </dialog>
+  <dialog id="share" aria-labelledby="share-title">
+    <header><h2 id="share-title" data-t="shareTitle"></h2><button type="button" class="close" data-t-label="close">×</button></header>
+    <p data-t="shareAbout"></p>
+    <input type="text" readonly data-t-label="shareLink">
+    <div class="actions">
+      <button id="share-copy" type="button" class="primary" data-t="shareCopy"></button>
+      <button id="share-send" type="button" data-t="shareSend"></button>
+    </div>
+    <p id="share-status" role="status"></p>
   </dialog>
   <dialog id="help" aria-labelledby="help-title">
     <header><h2 id="help-title" data-t="help"></h2><button type="button" class="close" data-t-label="close">×</button></header>

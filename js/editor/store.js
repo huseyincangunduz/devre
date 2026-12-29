@@ -1,22 +1,29 @@
 import { analyze } from '../engine/circuit.js';
 import { GRID, PARTS } from '../parts/index.js';
+import { normalize } from './document.js';
 
 const STORAGE_KEY = 'devre.v1';
+const PREVIOUS_KEY = 'devre.previous';
 const HISTORY_LIMIT = 100;
 
 /** Holds the document, selection, history and the latest solution. */
 export class Store {
   doc = { parts: [], wires: [] };
+  /** Number of edits so far, to notice that something changed. */
+  edits = 0;
   selected = null;
   result = null;
   #undo = [];
   #redo = [];
   #mergeKey = null;
   #listeners = new Set();
+  /** Showing a circuit from a link that has not been edited yet. */
+  #shared = false;
 
   subscribe(fn) { this.#listeners.add(fn); }
   emit(change = {}) { for (const fn of this.#listeners) fn(change); }
 
+  get shared() { return this.#shared; }
   get canUndo() { return this.#undo.length > 0; }
   get canRedo() { return this.#redo.length > 0; }
 
@@ -28,6 +35,8 @@ export class Store {
    * (dragging a slider, moving a part) become one undo step.
    */
   edit(fn, { merge = null, solve = true } = {}) {
+    this.#adopt();
+    this.edits++;
     if (!merge || merge !== this.#mergeKey) {
       this.#undo.push(copy(this.doc));
       if (this.#undo.length > HISTORY_LIMIT) this.#undo.shift();
@@ -169,21 +178,50 @@ export class Store {
     this.edit(() => { this.doc = structuredClone(doc); });
   }
 
+  /**
+   * Shows a circuit from a link. The user's own saved circuit stays untouched
+   * until they edit this one, and is then kept as the previous circuit.
+   */
+  openShared(doc) {
+    this.#shared = true;
+    this.#undo = [];
+    this.#redo = [];
+    this.#mergeKey = null;
+    this.selected = null;
+    this.doc = doc;
+    this.refresh();
+  }
+
+  #adopt() {
+    if (!this.#shared) return;
+    this.#shared = false;
+    try {
+      const mine = localStorage.getItem(STORAGE_KEY);
+      if (JSON.parse(mine)?.parts.length) localStorage.setItem(PREVIOUS_KEY, mine);
+    } catch { /* nothing to keep */ }
+  }
+
+  /** The circuit that a shared one replaced, or null. */
+  previous() { return read(PREVIOUS_KEY); }
+
   #save() {
+    if (this.#shared) return;
     // Storage can be blocked inside an iframe; the editor works without it.
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(copy(this.doc))); } catch { /* not saved */ }
   }
 
   /** Loads the last session; false when there is none or it is unreadable. */
   restore() {
-    try {
-      const doc = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (!isValid(doc)) return false;
-      this.doc = doc;
-      this.refresh();
-      return true;
-    } catch { return false; }
+    const doc = read(STORAGE_KEY);
+    if (!doc) return false;
+    this.doc = doc;
+    this.refresh();
+    return true;
   }
+}
+
+function read(key) {
+  try { return normalize(JSON.parse(localStorage.getItem(key))); } catch { return null; }
 }
 
 export const snap = (n) => Math.round(n / GRID) * GRID;
@@ -196,11 +234,3 @@ function copy(doc) {
 }
 
 const eq = (a, b) => a[0] === b[0] && a[1] === b[1];
-
-function isValid(doc) {
-  if (!Array.isArray(doc?.parts) || !Array.isArray(doc.wires)) return false;
-  const types = new Map(doc.parts.map((p) => [p.id, p.type]));
-  const okEnd = ([id, t]) => PARTS[types.get(id)]?.terminals[t] !== undefined;
-  return doc.parts.every((p) => PARTS[p.type] && Number.isFinite(p.x) && Number.isFinite(p.y) && p.props)
-    && doc.wires.every((w) => okEnd(w.a) && okEnd(w.b));
-}

@@ -19,6 +19,10 @@ ES modülleri kullanıldığı için `index.html` dosyasını doğrudan açmak �
 
 Yeni parça: `js/parts/` altına dosyasını ekle, `js/parts/index.js` içinde kaydet, `lang/` dosyalarına `part.*` ve `about.*` metinlerini yaz.
 
+## Paylaşma linki
+
+Devre, URL'de `#d=` sonrasında durur; backend yoktur ve bu kısım sunucuya gönderilmez. Biçim `js/editor/share.js` içinde. Yayınlanmış linkler bozulmasın diye biçim değişirse yeni bir harf ver, eskisini okumaya devam et. Linkten ve depodan gelen veri `normalize` işlevinden geçmeden kullanılmamalı.
+
 ## Kabuller
 
 - Kaynak iç direnci 0,5 Ω, tel ve kapalı anahtar 0,01 Ω. Kısa devre de böylece hesaplanabilir.

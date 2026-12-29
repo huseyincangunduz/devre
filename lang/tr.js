@@ -75,4 +75,11 @@ export default {
   'mission.reverse': 'Ters yöne', 'mission.reverse.goal': 'Motor saat yönünde dönüyor. Onu ters yöne döndür.',
   'mission.reverse.hint': 'Akım motordan öbür yönde geçmeli. Pilin ya da motorun uçlarını değiştir.',
   'mission.reverse.done': 'Akımın yönü değişince motorun yönü de değişti. Oyuncak arabalar geri vitesi böyle yapar.',
+  share: 'Paylaş', shareTitle: 'Devreyi paylaş', shareLink: 'Devrenin linki', shareCopy: 'Linki kopyala', shareSend: 'Gönder',
+  shareAbout: 'Linki açan kişi devrenin şu anki halini görür. Sonradan yaptığın değişiklikler için yeni link gerekir.',
+  shareCopied: 'Kopyalandı.', shareCopyFailed: 'Olmadı. Linki seçip elle kopyala.',
+  shareTooLarge: 'Bu devre link için çok büyük. En fazla {n} parça paylaşılabilir.',
+  'tip.shared': 'Paylaşılan bir devreye bakıyorsun. İstediğin gibi değiştir, kendi devren “Hazır devreler” içinde saklanır.',
+  'tip.badLink': 'Linkteki devre açılamadı. Link eksik kopyalanmış olabilir.',
+  'example.previous': 'Önceki devrem', 'example.previous.text': 'Paylaşılan devreyi açmadan önce üzerinde çalıştığın devre.',
 };

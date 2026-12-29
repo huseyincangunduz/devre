@@ -1,4 +1,5 @@
 import { Input } from './editor/input.js';
+import { decode, isShared } from './editor/share.js';
 import { Store } from './editor/store.js';
 import { el, View } from './editor/view.js';
 import { EXAMPLES } from './lessons/examples.js';
@@ -7,6 +8,7 @@ import { LED_COLORS } from './parts/led.js';
 import { I18n } from './ui/i18n.js';
 import { Missions } from './ui/missions.js';
 import { Panel } from './ui/panel.js';
+import { installShareDialog } from './ui/share-dialog.js';
 import { installTooltips } from './ui/tooltip.js';
 
 const $ = (s) => document.querySelector(s);
@@ -46,8 +48,15 @@ function buildPalette() {
   }));
 }
 
+/** Message about a link, shown above the tips until the next edit. */
+let notice = null;
+/** True while a circuit from a link is shown unedited. */
+let viewing = false;
+
 function showTips() {
-  $('#tips').replaceChildren(...store.result.tips.slice(0, 3).map(({ level, code, id }) => {
+  const tips = store.result.tips.slice(0, 3);
+  if (notice) tips.unshift(notice);
+  $('#tips').replaceChildren(...tips.map(({ level, code, id }) => {
     const n = document.createElement(id ? 'button' : 'p');
     n.className = `tip ${level}`;
     n.textContent = i18n.t(`tip.${code}`);
@@ -57,7 +66,9 @@ function showTips() {
 }
 
 function buildExamples() {
-  $('#example-list').replaceChildren(...EXAMPLES.map(({ key, doc }) => {
+  const previous = store.previous();
+  const cards = previous ? [{ key: 'previous', doc: previous }, ...EXAMPLES] : EXAMPLES;
+  $('#example-list').replaceChildren(...cards.map(({ key, doc }) => {
     const b = document.createElement('button');
     b.type = 'button';
     const title = document.createElement('strong'), text = document.createElement('span');
@@ -83,13 +94,17 @@ function translate() {
 
 store.subscribe((change) => {
   view.update(change);
+  // The link no longer describes the circuit once it is edited.
+  if (!store.shared && isShared(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  if (viewing && !store.shared) { viewing = false; missions.settle(); }
+  if (notice?.edits !== store.edits) notice = null;
   if (change.moving) return;
   panel.update();
   showTips();
   missions.check();
   $('#undo').disabled = !store.canUndo;
   $('#redo').disabled = !store.canRedo;
-  $('#clear').disabled = !store.doc.parts.length;
+  $('#clear').disabled = $('#open-share').disabled = !store.doc.parts.length;
 });
 
 $('#undo').onclick = () => store.undo();
@@ -100,7 +115,9 @@ $('#lang').onclick = () => { i18n.set(i18n.lang === 'tr' ? 'en' : 'tr'); transla
 for (const key of ['values', 'flow']) {
   $(`#toggle-${key}`).onclick = () => { view.options[key] = !view.options[key]; showToggles(); store.emit(); };
 }
-for (const name of ['missions', 'examples', 'help']) $(`#open-${name}`).onclick = () => $(`#${name}`).showModal();
+for (const name of ['missions', 'help']) $(`#open-${name}`).onclick = () => $(`#${name}`).showModal();
+$('#open-examples').onclick = () => { buildExamples(); $('#examples').showModal(); };
+installShareDialog({ dialog: $('#share'), opener: $('#open-share'), store, i18n });
 document.querySelectorAll('dialog').forEach((d) => {
   d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.close')) d.close(); });
 });
@@ -108,8 +125,31 @@ document.querySelectorAll('dialog').forEach((d) => {
 installTooltips();
 translate();
 showToggles();
-if (!store.restore()) { store.doc = structuredClone(EXAMPLES[0].doc); store.refresh(); }
-view.fit();
+
+/** Opens the circuit in the address bar; false when there is none to show. */
+async function openLink() {
+  if (!isShared(location.hash)) return false;
+  const doc = await decode(location.hash);
+  if (!doc) { notice = { level: 'warn', code: 'badLink', edits: store.edits }; return false; }
+  notice = { level: 'info', code: 'shared', edits: store.edits };
+  viewing = true;
+  missions.pause();
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  store.openShared(doc);
+  view.fit();
+  return true;
+}
+
+function openOwn() {
+  if (!store.restore()) { store.doc = structuredClone(EXAMPLES[0].doc); store.refresh(); }
+  view.fit();
+}
+
+if (!await openLink()) openOwn();
+// A link pasted into an already open tab only changes the hash.
+window.addEventListener('hashchange', async () => {
+  if (isShared(location.hash) && !await openLink()) store.emit();
+});
 
 new ResizeObserver(() => {
   if (view.autoFit) view.fit();

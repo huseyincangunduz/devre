@@ -65,7 +65,7 @@ main { grid-area: main; position: relative; overflow: hidden; background: var(--
 #canvas:active { cursor: grabbing; }
 #canvas :focus { outline: none; }
 #view-options { position: absolute; left: 12px; bottom: 12px; }
-#fit { position: absolute; right: 12px; bottom: 12px; }
+#canvas-actions { position: absolute; right: 12px; bottom: 12px; }
 .grid-fine { stroke: var(--mat-line); fill: none; }
 .grid-main { stroke: var(--mat-line-main); fill: none; }
 
@@ -146,6 +146,9 @@ legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-size: .92rem; }
 
 dialog { width: min(560px, calc(100vw - 24px)); padding: 18px; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); }
 dialog::backdrop { background: #0b2620b3; }
+#share p { margin-top: 10px; }
+#share input { width: 100%; min-height: 44px; margin: 12px 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; font: inherit; }
+#share-status { min-height: 1.45em; color: var(--accent); font-weight: 600; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 12px; }
 .cards button { display: grid; gap: 2px; align-content: start; padding: 12px; text-align: left; }
 .cards span { color: var(--muted); }
@@ -157,8 +160,9 @@ dialog::backdrop { background: #0b2620b3; }
 @media (max-width: 760px) {
   body { grid-template: "bar" auto "mission" auto "main" minmax(0, 1fr) "panel" auto "palette" auto / minmax(0, 1fr); }
   h1 { display: none; }
-  #bar { padding: 6px 8px; gap: 6px; overflow-x: auto; }
-  #bar button:not(.icon) { padding: 0 10px; font-size: .85rem; white-space: nowrap; }
+  #bar { padding: 6px; gap: 4px; overflow-x: auto; }
+  #bar .icon { width: 36px; }
+  #bar button:not(.icon) { padding: 0 7px; font-size: .85rem; white-space: nowrap; }
   .group { gap: 4px; }
   #palette { flex-direction: row; border: 0; border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
   #palette { gap: 3px; padding-inline: 4px; }

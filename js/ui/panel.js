@@ -1,4 +1,5 @@
-import { clean, WIRE_COLORS } from '../editor/view.js';
+import { WIRE_COLORS } from '../editor/document.js';
+import { clean } from '../editor/view.js';
 import { nearestOn, segments } from '../editor/route.js';
 import { PARTS } from '../parts/index.js';
 import { bands } from '../parts/resistor.js';

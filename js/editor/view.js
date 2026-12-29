@@ -1,10 +1,10 @@
 import { MIN_AMPS } from '../engine/limits.js';
 import { PARTS, partBox, terminalPos } from '../parts/index.js';
+import { WIRE_COLORS } from './document.js';
 import { pathData, routeAll } from './route.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const DOT_GAP = 22;
-export const WIRE_COLORS = { red: '#e2503f', blue: '#4b86d8', orange: '#e79a3c', green: '#4fb06d', gray: '#9aa7a2' };
 
 export const el = (name, attrs = {}, parent) => {
   const node = document.createElementNS(NS, name);
