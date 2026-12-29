@@ -35,3 +35,7 @@ Devre, URL'de `#d=` sonrasında durur; backend yoktur ve bu kısım sunucuya gö
 ## tkfn
 
 Oyun iframe'i `allow-scripts allow-same-origin` ile çalışır: `alert`, `confirm`, indirme ve yeni pencere kullanma. Dış ağ isteği de yapma.
+
+## Lisans
+
+[MIT](LICENSE)

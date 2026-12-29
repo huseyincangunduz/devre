@@ -1,11 +1,14 @@
 {
   "name": "devre",
   "version": "0.1.0",
+  "description": "Electric circuit simulator for learning, in plain HTML, CSS and JavaScript",
+  "license": "MIT",
+  "author": "Hüseyin Can Gündüz <hcangunduz@gmail.com>",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 4310",
     "test": "node --test",
-    "zip": "mkdir -p dist && rm -f dist/devre.zip && zip -qr dist/devre.zip index.html css js lang"
+    "zip": "mkdir -p dist && rm -f dist/devre.zip && cp LICENSE dist/LICENSE.txt && zip -qr dist/devre.zip index.html css js lang && zip -qj dist/devre.zip dist/LICENSE.txt"
   }
 }
