@@ -77,9 +77,11 @@ export class View {
     const p = this.store.part(id);
     if (!p) return;
     const { width, height } = this.svg.getBoundingClientRect(), c = this.camera, pad = 70 * c.k;
+    // The buttons floating over the bottom edge need room too.
+    const floating = 56;
     const keep = (at, size) => (at < pad ? pad - at : at > size - pad ? size - pad - at : 0);
     c.x += keep(p.x * c.k + c.x, width);
-    c.y += keep(p.y * c.k + c.y, height);
+    c.y += keep(p.y * c.k + c.y, height - floating);
     this.applyCamera();
   }
 

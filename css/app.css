@@ -134,8 +134,15 @@ legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-size: .92rem; }
 .range input { flex: 1; min-width: 0; height: 40px; accent-color: var(--accent); }
 .range output { min-width: 52px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .about { color: var(--muted); font-size: .9rem; }
+.what { min-height: 36px; margin-left: auto; padding: 0 10px; border: 0; background: none; color: var(--accent); font-weight: 600; }
+.about p + p { margin-top: 6px; }
 .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .danger { color: var(--bad); }
+
+#tooltip {
+  position: fixed; z-index: 10; padding: 6px 12px; border-radius: 8px; background: var(--ink); color: #fff;
+  font-size: .92rem; font-weight: 600; white-space: nowrap; pointer-events: none;
+}
 
 dialog { width: min(560px, calc(100vw - 24px)); padding: 18px; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); }
 dialog::backdrop { background: #0b2620b3; }
@@ -154,8 +161,25 @@ dialog::backdrop { background: #0b2620b3; }
   #bar button:not(.icon) { padding: 0 10px; font-size: .85rem; white-space: nowrap; }
   .group { gap: 4px; }
   #palette { flex-direction: row; border: 0; border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
-  #palette button { min-width: 84px; padding: 4px; touch-action: pan-x; }
-  #palette svg { height: 34px; width: 60px; }
-  #panel { width: auto; max-height: 38dvh; border: 0; border-top: 1px solid var(--line); padding: 8px 12px; gap: 10px; }
+  #palette { gap: 3px; padding-inline: 4px; }
+  #palette button { flex: 1 0 36px; min-height: 52px; padding: 0 1px; place-items: center; touch-action: pan-x; -webkit-touch-callout: none; }
+  #palette span { display: none; }
+  /* Without the leads the drawing itself can be larger. */
+  #palette .lead { display: none; }
+  #palette svg { width: 136%; margin-inline: -18%; height: 42px; }
+  #panel { width: auto; max-height: 38dvh; border: 0; border-top: 1px solid var(--line); padding: 4px 10px 6px; gap: 6px; }
+  .readings { gap: 6px; }
+  .readings div { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 4px 6px; border-radius: 8px; }
+  .readings dd { font-size: .88rem; }
+  /* The controls explain themselves; the name stays for screen readers. */
+  #panel legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #panel .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 5px; margin: -5px; }
+  #panel .chips button { flex: none; }
+  #panel fieldset:has(.custom) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  /* The fading edge shows that more values follow; the padding keeps the last one clear. */
+  #panel fieldset:has(.custom) .chips { padding-right: 26px; mask-image: linear-gradient(to left, transparent, #000 26px); }
+  .custom span { display: none; }
+  .custom input { width: 76px; }
+  #panel .actions button { flex: 1 0 auto; padding: 0 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .smoke { display: none; } .glow { transition: none; } }

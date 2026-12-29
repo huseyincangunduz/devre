@@ -44,7 +44,7 @@ export default {
   'help.4': 'Parçaya dokununca voltajı, akımı ve ayarları açılır. Anahtar dokununca değişir.',
   'help.5': 'Boş alanı sürükleyerek gezin, tekerlek ya da iki parmakla yakınlaş.',
   'help.6': 'Klavye: R döndürür, F uçlarını değiştirir, Delete siler, oklar taşır, Ctrl+Z geri alır.',
-  flip: 'Uçlarını değiştir', missions: 'Görevler', hint: 'İpucu', nextMission: 'Sonraki görev', leaveMission: 'Görevden çık',
+  whatIsThis: 'Bu nedir?', flip: 'Uçlarını değiştir', missions: 'Görevler', hint: 'İpucu', nextMission: 'Sonraki görev', leaveMission: 'Görevden çık',
   missionDone: 'Tamamlandı', missionSolved: 'Başardın!',
   'part.button': 'Buton', 'part.rheostat': 'Ayarlı direnç', 'part.motor': 'Motor', 'prop.rheostat': 'Direnç değeri',
   'about.button': 'Yalnızca basılı tuttuğun sürece akımı geçirir. Kapı zili gibi.',

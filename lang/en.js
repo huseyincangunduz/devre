@@ -44,7 +44,7 @@ export default {
   'help.4': 'Tap a part to see its voltage, current and settings. Tapping a switch flips it.',
   'help.5': 'Drag empty space to move around; use the wheel or two fingers to zoom.',
   'help.6': 'Keyboard: R rotates, F swaps ends, Delete removes, arrows move, Ctrl+Z undoes.',
-  flip: 'Swap ends', missions: 'Missions', hint: 'Hint', nextMission: 'Next mission', leaveMission: 'Leave mission',
+  whatIsThis: 'What is this?', flip: 'Swap ends', missions: 'Missions', hint: 'Hint', nextMission: 'Next mission', leaveMission: 'Leave mission',
   missionDone: 'Completed', missionSolved: 'You did it!',
   'part.button': 'Push button', 'part.rheostat': 'Variable resistor', 'part.motor': 'Motor', 'prop.rheostat': 'Resistance',
   'about.button': 'Lets current through only while you hold it, like a doorbell.',

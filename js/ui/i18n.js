@@ -33,9 +33,6 @@ export class I18n {
   /** Fills every element that carries data-t / data-t-label. */
   apply(root = document) {
     root.querySelectorAll('[data-t]').forEach((n) => { n.textContent = this.t(n.dataset.t); });
-    root.querySelectorAll('[data-t-label]').forEach((n) => {
-      n.setAttribute('aria-label', this.t(n.dataset.tLabel));
-      n.title = this.t(n.dataset.tLabel);
-    });
+    root.querySelectorAll('[data-t-label]').forEach((n) => n.setAttribute('aria-label', this.t(n.dataset.tLabel)));
   }
 }

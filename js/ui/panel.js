@@ -13,6 +13,8 @@ const h = (tag, props = {}, ...children) => {
 export class Panel {
   #shown = null;
   #syncs = [];
+  /** Explanations start folded on phones; after that the user's choice sticks. */
+  #explain = !matchMedia('(max-width: 760px)').matches;
 
   constructor(root, store, view, i18n) { Object.assign(this, { root, store, view, i18n }); }
 
@@ -25,6 +27,9 @@ export class Panel {
     const key = `${id} ${target.type} ${this.i18n.lang} ${!!target.props?.burned}`;
     if (force || key !== this.#shown) { this.#build(target); this.#shown = key; }
     this.#syncs.forEach((fn) => fn());
+    // Phones scroll the presets sideways; bring the chosen one into view.
+    const chips = this.root.querySelector('.chips'), chosen = chips?.querySelector('[aria-pressed="true"]');
+    if (chosen) chips.scrollLeft = chosen.offsetLeft - chips.offsetLeft - (chips.clientWidth - chosen.offsetWidth) / 2;
   }
 
   #build(target) {
@@ -39,12 +44,13 @@ export class Panel {
       type === 'wire' && button(t('addJunction'), () => this.#split(id)),
       target.props?.burned && button(t('repair'), () => store.edit(() => { delete store.part(id).props.burned; }), 'primary'),
       button(t('delete'), () => store.remove(id), 'danger'));
+    const about = this.#about(id, type);
     root.replaceChildren(
-      h('header', {}, h('h2', { textContent: t(`part.${type}`) }), close),
+      h('header', {}, h('h2', { textContent: t(`part.${type}`) }), about.toggle, close),
+      about.text,
       this.#readings(id, type),
       ...(def?.controls ?? []).map((c) => this.#control(id, type, c)),
       ...(type === 'wire' ? [this.#wireColors(id)] : []),
-      h('p', { className: 'about', textContent: t(`about.${type}`) }),
       actions,
     );
   }
@@ -105,17 +111,29 @@ export class Panel {
       this.#syncs.push(() => { if (document.activeElement !== input) input.value = props()[c.prop]; });
       group.append(
         h('div', { className: 'chips' }, ...c.values.map((v) => choice(v, h('button', { textContent: i18n.value(v, c.unit) })))),
-        h('label', { className: 'custom' }, i18n.t('custom'), input, c.unit));
-    }
-    if (type === 'resistor') {
-      const code = h('p', { className: 'about' });
-      this.#syncs.push(() => {
-        const names = props().r ? bands(props().r).map((b) => i18n.t(`color.${b}`)).join(', ') : '';
-        code.textContent = `${i18n.t('bands')}: ${names}`;
-      });
-      group.append(code);
+        h('label', { className: 'custom' }, h('span', { textContent: i18n.t('custom') }), input, c.unit));
     }
     return group;
+  }
+
+  /** Returns the explanation and the button that folds it. */
+  #about(id, type) {
+    const { store, i18n } = this;
+    const text = h('div', { className: 'about', id: 'about' }, h('p', { textContent: i18n.t(`about.${type}`) }));
+    if (type === 'resistor') {
+      const code = h('p');
+      this.#syncs.push(() => {
+        const r = store.part(id)?.props.r;
+        if (r) code.textContent = `${i18n.t('bands')}: ${bands(r).map((b) => i18n.t(`color.${b}`)).join(', ')}`;
+      });
+      text.append(code);
+    }
+    const toggle = h('button', { type: 'button', className: 'what', textContent: i18n.t('whatIsThis') });
+    toggle.setAttribute('aria-controls', 'about');
+    const show = () => { text.hidden = !this.#explain; toggle.setAttribute('aria-expanded', this.#explain); };
+    toggle.onclick = () => { this.#explain = !this.#explain; show(); };
+    show();
+    return { text, toggle };
   }
 
   #wireColors(id) {
@@ -142,7 +160,7 @@ export class Panel {
 const button = (textContent, onclick, className = '') => h('button', { type: 'button', textContent, onclick, className });
 
 function swatch(hex, name) {
-  const b = h('button', { type: 'button', className: 'swatch', title: name });
+  const b = h('button', { type: 'button', className: 'swatch' });
   b.style.setProperty('--swatch', hex);
   b.setAttribute('aria-label', name);
   return b;

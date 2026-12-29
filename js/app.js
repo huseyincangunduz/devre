@@ -7,6 +7,7 @@ import { LED_COLORS } from './parts/led.js';
 import { I18n } from './ui/i18n.js';
 import { Missions } from './ui/missions.js';
 import { Panel } from './ui/panel.js';
+import { installTooltips } from './ui/tooltip.js';
 
 const $ = (s) => document.querySelector(s);
 const svg = $('#canvas');
@@ -34,6 +35,7 @@ function buildPalette() {
     b.type = 'button';
     b.innerHTML = `<svg viewBox="${x - 14} ${y - 4} ${w + 28} ${h + 8}" aria-hidden="true">${PARTS[type].draw(PARTS[type].defaults, i18n)}</svg><span></span>`;
     b.querySelector('span').textContent = i18n.t(`part.${type}`);
+    b.setAttribute('aria-label', i18n.t(`part.${type}`));
     let before = 0;
     b.addEventListener('pointerdown', (e) => { before = store.doc.parts.length; input.startPalette(e, type); });
     // A drag has already placed its part; keyboard clicks have detail 0.
@@ -103,6 +105,7 @@ document.querySelectorAll('dialog').forEach((d) => {
   d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.close')) d.close(); });
 });
 
+installTooltips();
 translate();
 showToggles();
 if (!store.restore()) { store.doc = structuredClone(EXAMPLES[0].doc); store.refresh(); }
