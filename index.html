@@ -12,6 +12,7 @@
 <body>
   <header id="bar">
     <h1>Devre</h1>
+    <button id="open-missions" type="button" data-t="missions"></button>
     <button id="open-examples" type="button" data-t="examples"></button>
     <div class="group">
       <button id="undo" type="button" class="icon" data-t-label="undo"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10" transform="translate(1 -3)"/></svg></button>
@@ -20,9 +21,9 @@
     </div>
     <div class="group end">
       <button id="open-help" type="button" class="icon" data-t-label="help">?</button>
-      <button id="lang" type="button" class="icon" data-t-label="language"></button>
     </div>
   </header>
+  <section id="mission" aria-live="polite" hidden></section>
   <nav id="palette" data-t-label="palette"></nav>
   <main>
     <svg id="canvas" data-t-label="canvas" role="group">
@@ -42,13 +43,18 @@
     <button id="fit" type="button" class="icon" data-t-label="fit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   </main>
   <aside id="panel" hidden></aside>
+  <dialog id="missions" aria-labelledby="missions-title">
+    <header><h2 id="missions-title" data-t="missions"></h2><button type="button" class="close" data-t-label="close">×</button></header>
+    <div id="mission-list" class="cards"></div>
+  </dialog>
   <dialog id="examples" aria-labelledby="examples-title">
     <header><h2 id="examples-title" data-t="examples"></h2><button type="button" class="close" data-t-label="close">×</button></header>
-    <div id="example-list"></div>
+    <div id="example-list" class="cards"></div>
   </dialog>
   <dialog id="help" aria-labelledby="help-title">
     <header><h2 id="help-title" data-t="help"></h2><button type="button" class="close" data-t-label="close">×</button></header>
     <ul><li data-t="help.1"></li><li data-t="help.2"></li><li data-t="help.3"></li><li data-t="help.4"></li><li data-t="help.5"></li><li data-t="help.6"></li></ul>
+    <button id="lang" type="button" data-t="language"></button>
   </dialog>
 </body>
 </html>

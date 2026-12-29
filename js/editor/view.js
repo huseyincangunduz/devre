@@ -23,6 +23,7 @@ export class View {
   #parts = new Map();
   #wires = new Map();
   #lastFrame = 0;
+  #still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(svg, store, i18n) {
     Object.assign(this, { svg, store, i18n });
@@ -142,6 +143,7 @@ export class View {
       node.glow.style.opacity = level;
       node.g.style.setProperty('--lit', level);
     }
+    node.spin = (r && def.spin?.(p.props, r)) || 0;
     node.terminals.forEach((t, k) => t.setAttribute('aria-label',
       `${i18n.t(`part.${p.type}`)}, ${i18n.t('terminal')} ${def.terminals[k].sign ?? k + 1}`));
     if (!def.box) return;
@@ -187,6 +189,13 @@ export class View {
         const speed = Math.min(170, Math.max(8, 44 + 38 * Math.log10(amps / 1e-3)));
         n.offset = (n.offset - Math.sign(n.amps) * speed * dt) % DOT_GAP;
         n.flow.setAttribute('stroke-dashoffset', n.offset);
+      }
+    }
+    if (!this.#still) {
+      for (const n of this.#parts.values()) {
+        if (!n.spin) continue;
+        n.angle = ((n.angle ?? 0) + n.spin * 360 * dt) % 360;
+        n.body.querySelector('.rotor').setAttribute('transform', `rotate(${n.angle})`);
       }
     }
     requestAnimationFrame((t) => this.#animate(t));

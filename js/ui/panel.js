@@ -35,6 +35,7 @@ export class Panel {
     close.setAttribute('aria-label', t('close'));
     const actions = h('div', { className: 'actions' },
       def?.box && button(t('rotate'), () => store.rotate(id)),
+      def?.box && button(t('flip'), () => store.flip(id)),
       type === 'wire' && button(t('addJunction'), () => this.#split(id)),
       target.props?.burned && button(t('repair'), () => store.edit(() => { delete store.part(id).props.burned; }), 'primary'),
       button(t('delete'), () => store.remove(id), 'danger'));

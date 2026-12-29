@@ -15,7 +15,7 @@ ES modülleri kullanıldığı için `index.html` dosyasını doğrudan açmak �
 - `js/engine/`: düğüm analizi. `solver.js` parçaları bilmez, `circuit.js` belgeyi elemanlara çevirir ve ipuçlarını üretir.
 - `js/parts/`: her parçanın uçları, elemanları, sınırları, ayarları ve çizimi.
 - `js/editor/`: belge ve geçmiş (`store`), SVG çizimi (`view`), işaretçi ve klavye (`input`), tel yolu (`route`).
-- `js/lessons/`: hazır devreler. `lang/`: metinler.
+- `js/lessons/`: hazır devreler ve görevler (her görevin `check` işlevi çözümü denetler). `lang/`: metinler.
 
 Yeni parça: `js/parts/` altına dosyasını ekle, `js/parts/index.js` içinde kaydet, `lang/` dosyalarına `part.*` ve `about.*` metinlerini yaz.
 
@@ -24,6 +24,7 @@ Yeni parça: `js/parts/` altına dosyasını ekle, `js/parts/index.js` içinde k
 - Kaynak iç direnci 0,5 Ω, tel ve kapalı anahtar 0,01 Ω. Kısa devre de böylece hesaplanabilir.
 - LED: renge göre 20 mA'de 2,0–3,2 V. 27 mA üstünde uyarır, 60 mA üstünde yanar.
 - Ampul: 6 V, 0,5 W, sabit dirençli (gerçekte ısındıkça direnci artar). 1,25 W üstünde patlar.
+- Motor: sabit 60 Ω yük; hızı voltajla orantılı, 18 V üstünde yanar.
 - Akım yönü + uçtan − uca gösterilir. Yalnızca doğru akım, zamana bağlı davranış yok.
 
 ## tkfn

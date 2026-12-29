@@ -5,6 +5,7 @@ import { EXAMPLES } from './lessons/examples.js';
 import { PALETTE, PARTS } from './parts/index.js';
 import { LED_COLORS } from './parts/led.js';
 import { I18n } from './ui/i18n.js';
+import { Missions } from './ui/missions.js';
 import { Panel } from './ui/panel.js';
 
 const $ = (s) => document.querySelector(s);
@@ -22,6 +23,7 @@ const store = new Store();
 const view = new View(svg, store, i18n);
 const input = new Input(view, store);
 const panel = new Panel($('#panel'), store, view, i18n);
+const missions = new Missions({ bar: $('#mission'), list: $('#mission-list'), dialog: $('#missions'), store, view, i18n });
 
 view.options.flow = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -60,7 +62,7 @@ function buildExamples() {
     title.textContent = i18n.t(`example.${key}`);
     text.textContent = i18n.t(`example.${key}.text`);
     b.append(title, text);
-    b.onclick = () => { $('#examples').close(); store.replace(doc); view.fit(); };
+    b.onclick = () => { $('#examples').close(); missions.stop(); store.replace(doc); view.fit(); };
     return b;
   }));
 }
@@ -72,9 +74,9 @@ function showToggles() {
 function translate() {
   i18n.apply();
   document.title = i18n.t('title');
-  $('#lang').textContent = i18n.lang === 'tr' ? 'EN' : 'TR';
   buildPalette();
   buildExamples();
+  missions.render();
 }
 
 store.subscribe((change) => {
@@ -82,6 +84,7 @@ store.subscribe((change) => {
   if (change.moving) return;
   panel.update();
   showTips();
+  missions.check();
   $('#undo').disabled = !store.canUndo;
   $('#redo').disabled = !store.canRedo;
   $('#clear').disabled = !store.doc.parts.length;
@@ -95,7 +98,7 @@ $('#lang').onclick = () => { i18n.set(i18n.lang === 'tr' ? 'en' : 'tr'); transla
 for (const key of ['values', 'flow']) {
   $(`#toggle-${key}`).onclick = () => { view.options[key] = !view.options[key]; showToggles(); store.emit(); };
 }
-for (const name of ['examples', 'help']) $(`#open-${name}`).onclick = () => $(`#${name}`).showModal();
+for (const name of ['missions', 'examples', 'help']) $(`#open-${name}`).onclick = () => $(`#${name}`).showModal();
 document.querySelectorAll('dialog').forEach((d) => {
   d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.close')) d.close(); });
 });

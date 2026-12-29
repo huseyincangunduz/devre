@@ -29,7 +29,7 @@ export class Store {
    */
   edit(fn, { merge = null, solve = true } = {}) {
     if (!merge || merge !== this.#mergeKey) {
-      this.#undo.push(structuredClone(this.doc));
+      this.#undo.push(copy(this.doc));
       if (this.#undo.length > HISTORY_LIMIT) this.#undo.shift();
       this.#redo = [];
     }
@@ -58,7 +58,7 @@ export class Store {
   redo() { this.#step(this.#redo, this.#undo); }
   #step(from, to) {
     if (!from.length) return;
-    to.push(this.doc);
+    to.push(copy(this.doc));
     this.doc = from.pop();
     this.#mergeKey = null;
     this.refresh();
@@ -87,6 +87,23 @@ export class Store {
 
   rotate(id) {
     if (this.part(id)) this.edit(() => { const p = this.part(id); p.rot = (p.rot + 1) % 4; });
+  }
+
+  /** Turns a part around in place: wires stay put but meet the other terminal. */
+  flip(id) {
+    if (!PARTS[this.part(id)?.type]?.box) return;
+    this.edit((d) => {
+      this.part(id).rot = (this.part(id).rot + 2) % 4;
+      for (const end of d.wires.flatMap((w) => [w.a, w.b])) if (end[0] === id) end[1] = 1 - end[1];
+    });
+  }
+
+  /** Holds or releases a push button. Not an edit, so it is not undoable. */
+  press(id, closed) {
+    const p = this.part(id);
+    if (!p || p.props.closed === closed) return;
+    p.props.closed = closed;
+    this.refresh();
   }
 
   toggleSwitch(id) { this.edit(() => { const { props } = this.part(id); props.closed = !props.closed; }); }
@@ -154,7 +171,7 @@ export class Store {
 
   #save() {
     // Storage can be blocked inside an iframe; the editor works without it.
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.doc)); } catch { /* not saved */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(copy(this.doc))); } catch { /* not saved */ }
   }
 
   /** Loads the last session; false when there is none or it is unreadable. */
@@ -170,6 +187,14 @@ export class Store {
 }
 
 export const snap = (n) => Math.round(n / GRID) * GRID;
+
+/** Snapshot for history and storage, where no button is being held. */
+function copy(doc) {
+  const c = structuredClone(doc);
+  for (const p of c.parts) if (p.type === 'button') p.props.closed = false;
+  return c;
+}
+
 const eq = (a, b) => a[0] === b[0] && a[1] === b[1];
 
 function isValid(doc) {

@@ -3,12 +3,15 @@ import { resistor } from './resistor.js';
 import { led } from './led.js';
 import { switchPart } from './switch.js';
 import { bulb } from './bulb.js';
+import { rheostat } from './rheostat.js';
+import { pushButton } from './button.js';
+import { motor } from './motor.js';
 
 /** A bend or a branch in the wiring. */
 const junction = { terminals: [{ x: 0, y: 0 }], defaults: {}, controls: [], draw: () => '' };
 
-export const PARTS = { battery, supply, switch: switchPart, resistor, led, bulb, junction };
-export const PALETTE = ['battery', 'supply', 'switch', 'resistor', 'led', 'bulb'];
+export const PARTS = { battery, supply, switch: switchPart, button: pushButton, resistor, rheostat, led, bulb, motor, junction };
+export const PALETTE = ['battery', 'supply', 'switch', 'button', 'resistor', 'rheostat', 'led', 'bulb', 'motor'];
 export const GRID = 20;
 
 export function rotate({ x, y }, quarterTurns) {

@@ -81,9 +81,9 @@ function findTips(doc, { parts, converged }) {
   if (!doc.parts.length) add('info', 'empty');
   else if (!sources.length) add('info', 'noSource');
   else if (sources.every((p) => Math.abs(parts.get(p.id).i) < MIN_AMPS)) {
-    const open = doc.parts.find((p) => p.type === 'switch' && !p.props.closed
+    const open = doc.parts.find((p) => p.props.closed === false
       && doc.wires.some((w) => w.a[0] === p.id || w.b[0] === p.id));
-    if (open) add('info', 'switchOpen', open);
+    if (open) add('info', `${open.type}Open`, open);
     else add('info', 'openCircuit');
   } else if (loads.length) add('good', 'works');
   return tips;

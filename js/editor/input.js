@@ -10,6 +10,8 @@ export class Input {
   #gesture = null;
   /** Wire start chosen by tapping a terminal instead of dragging. */
   #pending = null;
+  /** Push button being held down. */
+  #held = null;
 
   constructor(view, store) {
     Object.assign(this, { view, store });
@@ -24,6 +26,8 @@ export class Input {
     }, { passive: false });
     svg.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => this.#key(e));
+    window.addEventListener('keyup', () => this.#release());
+    window.addEventListener('blur', () => this.#release());
   }
 
   /** Starts a drag that began on a palette button. */
@@ -60,6 +64,7 @@ export class Input {
     else if (partId) {
       const p = this.store.part(partId);
       this.#gesture = { ...base, kind: 'part', part: partId, px: p.x, py: p.y };
+      if (p.type === 'button' && !this.#pending) this.#hold(partId);
     } else this.#gesture = { ...base, kind: 'pan', wire: wire?.dataset.wire, cam: { ...this.view.camera } };
   }
 
@@ -75,7 +80,7 @@ export class Input {
     if (e.pointerId !== g.id) return;
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
     if (!g.moved && Math.hypot(dx, dy) < TAP_SLOP) return;
-    if (!g.moved) this.#clearPending();
+    if (!g.moved) { this.#clearPending(); this.#release(); }
     g.moved = true;
     const { view, store } = this;
 
@@ -102,6 +107,7 @@ export class Input {
 
   #up(e) {
     this.#pointers.delete(e.pointerId);
+    this.#release();
     const g = this.#gesture;
     if (g?.kind === 'pinch') { if (!this.#pointers.size) this.#gesture = null; return; }
     if (!g || g.id !== e.pointerId) return;
@@ -136,7 +142,15 @@ export class Input {
     if (this.#gesture?.id === e.pointerId || !this.#pointers.size) this.#abort();
   }
 
+  #hold(id) { this.#held = id; this.store.press(id, true); }
+
+  #release() {
+    if (this.#held) this.store.press(this.#held, false);
+    this.#held = null;
+  }
+
   #abort() {
+    this.#release();
     if (this.#gesture?.changed) { this.store.endMerge(); this.store.refresh(); }
     this.#gesture = null;
     this.#stopDraft();
@@ -214,6 +228,7 @@ export class Input {
       const part = e.target.closest?.('[data-part]')?.dataset.part;
       const wire = e.target.closest?.('[data-wire]')?.dataset.wire;
       if (terminal) { done(); this.#tapTerminal({ at: [part, Number(terminal.dataset.terminal)] }); }
+      else if (part && store.part(part).type === 'button') { done(); if (!e.repeat) this.#hold(part); }
       else if (part) { done(); if (store.part(part).type === 'switch') store.toggleSwitch(part); store.select(part); }
       else if (wire) { done(); store.select(wire); }
       return;
@@ -221,6 +236,7 @@ export class Input {
     if (key === 'escape') { this.#clearPending(); store.select(null); return; }
     if (!store.selected) return;
     if (key === 'r') store.rotate(store.selected);
+    if (key === 'f') store.flip(store.selected);
     if (key === 'delete' || key === 'backspace') { done(); store.remove(store.selected); }
     const step = { arrowleft: [-20, 0], arrowright: [20, 0], arrowup: [0, -20], arrowdown: [0, 20] }[key];
     if (step && store.part(store.selected)) {
