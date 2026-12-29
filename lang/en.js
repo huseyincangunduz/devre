@@ -103,4 +103,7 @@ export default {
   'mission.stairs': 'Staircase light', 'mission.stairs.goal': 'Flipping either switch must change the LED, and it must be off when both are closed.',
   'mission.stairs.hint': 'The wiring is fine, the gate type is wrong. Check the truth tables: which one gives 1 when the inputs differ?',
   'mission.stairs.done': 'XOR notices a difference. Switches at the top and bottom of a staircase share a light this way.',
+  'part.label': 'Label', 'about.label': 'For notes on top of the circuit. It does not affect current or wires, and is shared with the link.',
+  rename: 'Name it', name: 'Name', namePlaceholder: 'For example: Doorbell', noteText: 'Label text', notePlaceholder: 'For example: Close this switch first',
+  'example.latch.s': 'Light', 'example.latch.o': 'Off',
 };

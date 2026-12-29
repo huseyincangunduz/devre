@@ -2,11 +2,14 @@ import { GRID, PARTS, terminalsOf } from '../parts/index.js';
 
 export const WIRE_COLORS = { red: '#e2503f', blue: '#4b86d8', orange: '#e79a3c', green: '#4fb06d', gray: '#9aa7a2' };
 const MAX_COORDINATE = 20000;
+export const NAME_CHARS = 24;
+export const NOTE_CHARS = 120;
 
 /**
  * Rebuilds a document from untrusted data (a link, old storage), keeping only
- * what the editor understands. Drawings are inserted as markup, so no foreign
- * string may survive in props. Returns null when the structure is broken.
+ * what the editor understands. Drawings are inserted as markup, so the only free
+ * text that may survive in props is `name`, which is always shown as plain text.
+ * Returns null when the structure is broken.
  */
 export function normalize(raw) {
   if (!Array.isArray(raw?.parts) || !Array.isArray(raw.wires)) return null;
@@ -18,7 +21,7 @@ export function normalize(raw) {
     parts.set(p.id, {
       id: p.id, type: p.type,
       x: Math.round(p.x / GRID) * GRID, y: Math.round(p.y / GRID) * GRID,
-      rot: [0, 1, 2, 3].includes(p.rot) ? p.rot : 0,
+      rot: [0, 1, 2, 3].includes(p.rot) && !PARTS[p.type].note ? p.rot : 0,
       props: cleanProps(PARTS[p.type], p.props),
     });
   }
@@ -46,5 +49,14 @@ function cleanProps(def, raw) {
     if (ok) props[c.prop] = typeof value === 'number' ? Math.min(c.max, Math.max(c.min, value)) : value;
   }
   if (def.stress && raw?.burned === true) props.burned = true;
+  const name = def.box && cleanText(raw?.name, def.note);
+  if (name) props.name = name;
   return props;
+}
+
+/** Drops control and direction-changing characters and limits the length. */
+export function cleanText(text, note = false) {
+  if (typeof text !== 'string') return '';
+  const plain = text.replace(/[\p{Cc}\u2028\u2029\u202a-\u202e\u2066-\u2069]/gu, (c) => (note && c === '\n' ? c : ' '));
+  return [...plain].slice(0, note ? NOTE_CHARS : NAME_CHARS).join('').trim();
 }

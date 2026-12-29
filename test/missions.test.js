@@ -83,6 +83,7 @@ test('both languages have the same texts and cover every part and lesson', () =>
     ...Object.entries(PARTS).filter(([, p]) => p.stress).map(([k]) => `tip.burned.${k}`),
     ...Object.entries(PARTS).filter(([, p]) => p.controls.length).map(([k]) => `prop.${k}`),
     ...EXAMPLES.flatMap(({ key }) => [`example.${key}`, `example.${key}.text`]),
+    ...EXAMPLES.flatMap(({ key, named = [] }) => named.map((id) => `example.${key}.${id}`)),
     ...Object.keys(GATES).map((k) => `gate.${k}`),
     ...MISSIONS.flatMap(({ key }) => ['', '.goal', '.hint', '.done'].map((s) => `mission.${key}${s}`)),
   ];

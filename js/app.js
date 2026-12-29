@@ -65,17 +65,24 @@ function showTips() {
   }));
 }
 
+/** Example part names are texts too, so they follow the chosen language. */
+function withNames(doc, key, named) {
+  const copy = structuredClone(doc);
+  for (const id of named) copy.parts.find((p) => p.id === id).props.name = i18n.t(`example.${key}.${id}`);
+  return copy;
+}
+
 function buildExamples() {
   const previous = store.previous();
   const cards = previous ? [{ key: 'previous', doc: previous }, ...EXAMPLES] : EXAMPLES;
-  $('#example-list').replaceChildren(...cards.map(({ key, doc }) => {
+  $('#example-list').replaceChildren(...cards.map(({ key, doc, named = [] }) => {
     const b = document.createElement('button');
     b.type = 'button';
     const title = document.createElement('strong'), text = document.createElement('span');
     title.textContent = i18n.t(`example.${key}`);
     text.textContent = i18n.t(`example.${key}.text`);
     b.append(title, text);
-    b.onclick = () => { $('#examples').close(); missions.stop(); store.replace(doc); view.fit(); };
+    b.onclick = () => { $('#examples').close(); missions.stop(); store.replace(withNames(doc, key, named)); view.fit(); };
     return b;
   }));
 }

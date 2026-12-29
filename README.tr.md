@@ -10,6 +10,7 @@ Tarayıcıda çalışan elektrik devresi simülasyonu. Sade HTML, CSS ve JavaScr
 - Her parçada voltaj ve akım, tellerde akımla hızlanan noktalar
 - Kısa devre, ters LED, yanan parça gibi durumlar için anlaşılır açıklamalar
 - Çözümü devreyi çalıştırarak denetleyen görevler ve hazır devreler
+- Alana not düşmek için etiketler, parçalara isim verme
 - Devreyi içinde taşıyan paylaşma linkleri, hesap ve sunucu gerekmez
 - Telefon, fare ve klavye desteği; Türkçe ve İngilizce
 

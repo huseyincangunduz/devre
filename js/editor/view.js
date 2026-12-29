@@ -1,5 +1,6 @@
 import { MIN_AMPS } from '../engine/limits.js';
 import { PARTS, partBox, terminalDir, terminalPos, terminalsOf } from '../parts/index.js';
+import { wrap } from '../parts/label.js';
 import { WIRE_COLORS } from './document.js';
 import { pathData, routeAll } from './route.js';
 
@@ -59,10 +60,15 @@ export class View {
   fit() {
     this.autoFit = true;
     const { width, height } = this.svg.getBoundingClientRect();
-    // Room for the tip above and for values written beside upright parts.
-    const top = 44, valueWidth = 70;
-    const beside = (p) => p.rot % 2 && partBox(p) && !PARTS[p.type].hideReading
-      ? { ...partBox(p), x2: partBox(p).x2 + valueWidth } : null;
+    // Room for the tip above, the buttons below, and values written beside upright parts.
+    const top = 44, bottom = 40, valueWidth = 70;
+    const beside = (p) => {
+      const b = partBox(p), { note, measure, hideReading } = PARTS[p.type];
+      if (!b || note) return null;
+      const name = (p.props.name?.length ?? 0) * 7.5;
+      if (p.rot % 2 || measure) return { ...b, x2: b.x2 + Math.max(name, hideReading ? 0 : valueWidth) };
+      return name ? { x1: p.x - name / 2, x2: p.x + name / 2, y1: b.y1 - 20, y2: b.y2 } : null;
+    };
     const boxes = this.store.doc.parts.flatMap((p) => [partBox(p), beside(p), ...terminalsOf(p).map((_, k) => {
       const { x, y } = terminalPos(p, k);
       return { x1: x, y1: y, x2: x, y2: y };
@@ -71,8 +77,8 @@ export class View {
       x1: Math.min(...boxes.map((o) => o.x1)) - 50, y1: Math.min(...boxes.map((o) => o.y1)) - 40,
       x2: Math.max(...boxes.map((o) => o.x2)) + 50, y2: Math.max(...boxes.map((o) => o.y2)) + 60,
     } : { x1: -200, y1: -150, x2: 200, y2: 150 };
-    const k = Math.min(1.5, Math.max(0.3, Math.min(width / (b.x2 - b.x1), (height - top) / (b.y2 - b.y1))));
-    this.camera = { k, x: width / 2 - (k * (b.x1 + b.x2)) / 2, y: (height + top) / 2 - (k * (b.y1 + b.y2)) / 2 };
+    const k = Math.min(1.5, Math.max(0.3, Math.min(width / (b.x2 - b.x1), (height - top - bottom) / (b.y2 - b.y1))));
+    this.camera = { k, x: width / 2 - (k * (b.x1 + b.x2)) / 2, y: (height + top - bottom) / 2 - (k * (b.y1 + b.y2)) / 2 };
     this.applyCamera();
   }
 
@@ -132,7 +138,8 @@ export class View {
     });
     const signs = terminalsOf(p).map((t) => t.sign && Object.assign(el('text', { class: 'sign' }, this.labelLayer), { textContent: t.sign }));
     const label = el('text', { class: 'reading' }, this.labelLayer);
-    return { g, glow, body, terminals, signs, label, drawn: '', remove: () => [g, label, ...signs].forEach((n) => n?.remove()) };
+    const name = el('text', { class: 'reading name' }, this.labelLayer);
+    return { g, glow, body, terminals, signs, label, name, drawn: '', remove: () => [g, label, name, ...signs].forEach((n) => n?.remove()) };
   }
 
   #drawPart(p, node, selected, alert) {
@@ -140,6 +147,7 @@ export class View {
     node.g.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${p.rot * 90})`);
     node.g.classList.toggle('selected', p.id === selected);
     node.g.dataset.alert = alert ?? '';
+    if (def.note) return this.#drawNote(p, node);
     const html = def.draw(p.props, i18n);
     if (html !== node.drawn) node.body.innerHTML = node.drawn = html;
 
@@ -163,13 +171,42 @@ export class View {
       node.signs[k].setAttribute('x', dir.y ? at.x + 14 : at.x - 10 * dir.x);
       node.signs[k].setAttribute('y', dir.y ? at.y + 5 - 10 * dir.y : at.y - 11);
     });
-    const box = partBox(p), text = !r ? '' : def.hideReading ? `Q = ${Number(p.props.out === true)}` : reading(r, i18n);
-    node.g.setAttribute('aria-label', `${i18n.t(`part.${p.type}`)}, ${text}`);
+    const box = partBox(p), text = !r ? '' : def.measure ? `Q = ${Number(p.props.out === true)}` : reading(r, i18n);
+    node.g.setAttribute('aria-label', `${[p.props.name, i18n.t(`part.${p.type}`), text].filter(Boolean).join(', ')}`);
+    this.#placeName(p, node, box, upright);
     node.label.textContent = text;
     node.label.toggleAttribute('hidden', !this.options.values || Boolean(def.hideReading));
     node.label.setAttribute('x', upright ? box.x2 + 10 : p.x);
     node.label.setAttribute('y', upright ? p.y + 5 : box.y2 + 19);
     node.label.setAttribute('text-anchor', upright ? 'start' : 'middle');
+  }
+
+  /** Above the part, or beside it when upright or when a gate's + is on top. */
+  #placeName(p, { name }, box, upright) {
+    const side = upright || PARTS[p.type].measure;
+    name.textContent = p.props.name ?? '';
+    name.setAttribute('x', upright ? box.x2 + 10 : side ? p.x + 28 : p.x);
+    name.setAttribute('y', upright ? p.y - 14 : side ? p.y - 32 : box.y1 - 8);
+    name.setAttribute('text-anchor', side ? 'start' : 'middle');
+  }
+
+  /** Notes are built from text nodes: their content can come from a link. */
+  #drawNote(p, node) {
+    const { lineHeight } = PARTS.label, text = p.props.name || this.i18n.t('part.label'), lines = wrap(text);
+    if (text !== node.drawn) {
+      node.drawn = text;
+      const paper = el('rect', { class: 'note-paper', rx: 7 });
+      const body = el('text', { class: 'note-text' });
+      lines.forEach((line, k) => { el('tspan', { x: 0, y: (k - (lines.length - 1) / 2) * lineHeight + 5 }, body).textContent = line; });
+      node.body.replaceChildren(paper, body);
+      const w = Math.max(40, body.getComputedTextLength ? Math.max(...[...body.children].map((t) => t.getComputedTextLength())) : 0) + 24;
+      const h = lines.length * lineHeight + 16;
+      for (const [rect, pad] of [[paper, 0], [node.g.querySelector('.part-hit'), 4]]) {
+        for (const [k, v] of Object.entries({ x: -w / 2 - pad, y: -h / 2 - pad, width: w + 2 * pad, height: h + 2 * pad })) rect.setAttribute(k, v);
+      }
+    }
+    node.g.classList.toggle('blank', !p.props.name);
+    node.g.setAttribute('aria-label', `${this.i18n.t('part.label')}: ${p.props.name ?? ''}`);
   }
 
   showDraft(d) { this.draft.toggleAttribute('hidden', !d); if (d) this.draft.setAttribute('d', d); }

@@ -15,7 +15,7 @@ const shape = (doc) => ({
 });
 
 test('circuits survive the round trip', async () => {
-  const all = Object.keys(PARTS).map((type, k) => ({ id: `p${k}`, type, x: k * 200, y: -40, rot: k % 4, props: { ...PARTS[type].defaults } }));
+  const all = Object.keys(PARTS).map((type, k) => ({ id: `p${k}`, type, x: k * 200, y: -40, rot: PARTS[type].note ? 0 : k % 4, props: { ...PARTS[type].defaults } }));
   all.find((p) => p.type === 'led').props = { color: 'blue', burned: true };
   for (const doc of [...EXAMPLES.map((e) => e.doc), { parts: all, wires: [] }]) {
     const link = await encode(doc);
@@ -49,6 +49,22 @@ test('markup and unknown values never reach the document', async () => {
   assert.deepEqual(doc.parts.map((p) => p.props), [{ r: 500 }, { color: 'red' }, { v: 48 }, { color: 'red' }]);
   assert.equal(doc.wires[0].color, 'orange');
   assert.equal(normalize({ parts: [{ id: evil, type: 'led', x: 0, y: 0 }], wires: [] }), null);
+});
+
+test('names and notes are shared, trimmed and kept as plain text', async () => {
+  const text = '<b>Zil</b>\n\u202eters ' + 'x'.repeat(300);
+  const parts = [['button', { closed: false, name: 'Kapı zili 🔔' }], ['label', { name: 'Önce bunu kapat\nsonra izle' }]]
+    .map(([type, props], k) => ({ id: `p${k}`, type, x: k * 200, y: 0, rot: 0, props }));
+  const back = await decode(await encode({ parts, wires: [] }));
+  assert.deepEqual(back.parts.map((p) => p.props), parts.map((p) => p.props));
+  const hostile = await decode(plain({ p: [['led', 0, 0, 0, { name: text }], ['label', 9, 0, 1, { name: text }], ['bulb', 20, 0, 0, { name: { a: 1 } }]], w: [] }));
+  const [led, note, bulb] = hostile.parts;
+  assert.ok(led.props.name.length <= 24 && !/[\n\u202e]/.test(led.props.name));
+  assert.ok(note.props.name.length <= 120 && note.props.name.includes('\n') && note.rot === 0);
+  assert.equal(bulb.props.name, undefined);
+  // Names must never reach the markup that parts draw themselves with.
+  const fmt = { value: String };
+  for (const p of hostile.parts) assert.ok(!PARTS[p.type].draw(p.props, fmt).includes('Zil'));
 });
 
 test('damaged links are rejected', async () => {

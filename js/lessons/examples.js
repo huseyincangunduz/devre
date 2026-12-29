@@ -7,8 +7,10 @@ const wire = (from, to, color = 'orange') => {
   return { a: end(from), b: end(to), color };
 };
 /** In wire(): "x+" is the first terminal of part x, "x-" the second; [x, n] names any. */
-const example = (key, parts, wires) => ({
+const example = (key, parts, wires, named) => ({
   key,
+  /** Parts named by the texts `example.<key>.<part id>`. */
+  named,
   doc: { parts, wires: wires.map((w, k) => ({ id: `w${k + 1}`, ...w })) },
 });
 
@@ -67,5 +69,5 @@ export const EXAMPLES = [
     wire(['g', 1], ['h', 0], 'green'), wire(['h', 1], ['g', 4], 'gray'),
     wire(['g', 1], 'r+', 'green'), wire('r-', 'l+', 'green'), wire('l-', 'b-', 'blue'),
     wire(['h', 3], 'b-', 'blue'), wire(['g', 3], ['h', 3], 'blue'),
-  ]),
+  ], ['s', 'o']),
 ];

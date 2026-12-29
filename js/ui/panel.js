@@ -1,4 +1,4 @@
-import { WIRE_COLORS } from '../editor/document.js';
+import { cleanText, NAME_CHARS, NOTE_CHARS, WIRE_COLORS } from '../editor/document.js';
 import { clean } from '../editor/view.js';
 import { nearestOn, segments } from '../editor/route.js';
 import { GATES } from '../parts/gate.js';
@@ -27,8 +27,11 @@ export class Panel {
     if (!target) { this.#shown = null; return; }
     // Rebuild only for another target, so a slider being dragged survives.
     const key = `${id} ${target.type} ${this.i18n.lang} ${!!target.props?.burned}`;
-    if (force || key !== this.#shown) { this.#build(target); this.#shown = key; }
+    const fresh = force || key !== this.#shown;
+    if (fresh) { this.#build(target); this.#shown = key; }
     this.#syncs.forEach((fn) => fn());
+    // An empty note is there to be written on.
+    if (fresh && target.type === 'label' && !target.props.name) this.root.querySelector('textarea').focus();
     // Phones scroll the presets sideways; bring the chosen one into view.
     const chips = this.root.querySelector('.chips'), chosen = chips?.querySelector('[aria-pressed="true"]');
     if (chosen) chips.scrollLeft = chosen.offsetLeft - chips.offsetLeft - (chips.clientWidth - chosen.offsetWidth) / 2;
@@ -41,14 +44,21 @@ export class Panel {
     const close = h('button', { className: 'close', textContent: '×', onclick: () => store.select(null) });
     close.setAttribute('aria-label', t('close'));
     const actions = h('div', { className: 'actions' },
-      def?.box && button(t('rotate'), () => store.rotate(id)),
+      def?.box && !def.note && button(t('rotate'), () => store.rotate(id)),
       def?.box && terminalsOf(target).length === 2 && button(t('flip'), () => store.flip(id)),
       type === 'wire' && button(t('addJunction'), () => this.#split(id)),
       target.props?.burned && button(t('repair'), () => store.edit(() => { delete store.part(id).props.burned; }), 'primary'),
       button(t('delete'), () => store.remove(id), 'danger'));
     const about = this.#about(id, type);
+    const title = h('h2');
+    const naming = def?.box && this.#naming(id, def.note);
+    this.#syncs.push(() => {
+      const name = !def?.note && store.part(id)?.props.name;
+      title.replaceChildren(name || t(`part.${type}`), ...(name ? [h('small', { textContent: t(`part.${type}`) })] : []));
+    });
     root.replaceChildren(...[
-      h('header', {}, h('h2', { textContent: t(`part.${type}`) }), about.toggle, close),
+      h('header', {}, title, naming?.toggle, about.toggle, close),
+      naming?.row,
       about.text,
       this.#readings(id, type),
       type === 'gate' && this.#truthTable(id),
@@ -60,7 +70,7 @@ export class Panel {
 
   #readings(id, type) {
     const { store, i18n } = this;
-    const rows = type === 'junction' ? [] : type === 'wire' ? ['A'] : type === 'gate' ? ['V', 'A'] : ['V', 'A', 'W'];
+    const rows = type === 'junction' || type === 'label' ? [] : type === 'wire' ? ['A'] : type === 'gate' ? ['V', 'A'] : ['V', 'A', 'W'];
     const list = h('dl', { className: 'readings' });
     for (const unit of rows) {
       const dd = h('dd');
@@ -120,6 +130,28 @@ export class Panel {
         h('label', { className: 'custom' }, h('span', { textContent: i18n.t('custom') }), input, c.unit));
     }
     return group;
+  }
+
+  /** Field for a part's name, folded behind a pencil; always open for notes. */
+  #naming(id, note) {
+    const { store, i18n } = this;
+    const field = h(note ? 'textarea' : 'input', { maxLength: note ? NOTE_CHARS : NAME_CHARS, placeholder: i18n.t(note ? 'notePlaceholder' : 'namePlaceholder') });
+    if (note) field.rows = 3; else field.type = 'text';
+    field.setAttribute('aria-label', i18n.t(note ? 'noteText' : 'name'));
+    const row = h('div', { className: 'naming', hidden: !note }, field);
+    field.oninput = () => store.rename(id, cleanText(field.value, note));
+    field.onblur = () => store.endMerge();
+    field.onkeydown = (e) => {
+      if (e.key === 'Escape' || (e.key === 'Enter' && !note)) { field.blur(); if (!note) row.hidden = true; }
+    };
+    this.#syncs.push(() => { if (document.activeElement !== field) field.value = store.part(id)?.props.name ?? ''; });
+    const toggle = note ? null : h('button', { type: 'button', className: 'rename' });
+    if (toggle) {
+      toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
+      toggle.setAttribute('aria-label', i18n.t('rename'));
+      toggle.onclick = () => { row.hidden = !row.hidden; if (!row.hidden) field.focus(); };
+    }
+    return { row, toggle };
   }
 
   /** One column per input combination; the current one is highlighted. */

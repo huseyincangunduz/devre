@@ -103,4 +103,7 @@ export default {
   'mission.stairs': 'Merdiven lambası', 'mission.stairs.goal': 'Hangi anahtara basarsan bas, LED\'in durumu değişsin. İki anahtar da kapalıyken LED sönük olsun.',
   'mission.stairs.hint': 'Teller tamam, kapının türü yanlış. Doğruluk tablolarına bak: girişler farklıyken 1 veren hangisi?',
   'mission.stairs.done': 'XOR kapısı farkı yakalar. Merdivenin altındaki ve üstündeki anahtarlar da lambayı böyle paylaşır.',
+  'part.label': 'Etiket', 'about.label': 'Devrenin üstüne not düşmek için. Akımı ve telleri etkilemez, linkle birlikte paylaşılır.',
+  rename: 'İsim ver', name: 'İsim', namePlaceholder: 'Örneğin: Kapı zili', noteText: 'Etiket yazısı', notePlaceholder: 'Örneğin: Önce bu anahtarı kapat',
+  'example.latch.s': 'Yak', 'example.latch.o': 'Söndür',
 };

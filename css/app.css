@@ -57,7 +57,7 @@ button[aria-pressed="true"] { background: var(--accent); border-color: var(--acc
   flex: none; display: grid; justify-items: center; gap: 0; padding: 2px; line-height: 1.2; font-size: .82rem;
   touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
 }
-#palette svg { width: 72px; height: 33px; pointer-events: none; }
+#palette svg { width: 72px; height: 30px; pointer-events: none; }
 #palette .lead { stroke: #8b948f; }
 
 main { grid-area: main; position: relative; overflow: hidden; background: var(--mat); }
@@ -106,6 +106,11 @@ main { grid-area: main; position: relative; overflow: hidden; background: var(--
 .smoke circle { fill: #cfd6d2; animation: smoke 1.2s ease-out both; }
 @keyframes smoke { from { opacity: .8; } to { opacity: 0; transform: translateY(-70px) scale(2.2); } }
 
+.name { font-size: 14px; fill: #ffe9b0; }
+.note-paper { fill: #fff3c4; stroke: #d9b64a; stroke-width: 1.5; }
+.note-text { fill: #3d3210; font: 600 15px system-ui, sans-serif; text-anchor: middle; }
+.blank .note-text { opacity: .5; }
+
 #tips { position: absolute; top: 12px; left: 12px; right: 12px; display: grid; justify-items: center; gap: 6px; pointer-events: none; }
 .tip {
   max-width: 60ch; min-height: 0; padding: 8px 14px; border: 0; border-radius: 10px; background: var(--card);
@@ -118,6 +123,13 @@ button.tip { pointer-events: auto; }
 
 #panel { grid-area: panel; width: 290px; padding: 14px; overflow: auto; border-left: 1px solid var(--line); display: grid; gap: 14px; align-content: start; }
 #panel header, dialog header { display: flex; justify-content: space-between; align-items: center; }
+#panel h2 { min-width: 0; overflow-wrap: anywhere; }
+#panel h2 small { margin-left: 8px; color: var(--muted); font-size: .8rem; font-weight: 400; }
+.rename { min-height: 36px; width: 36px; flex: none; padding: 0; border: 0; background: none; color: var(--accent); }
+.rename svg { width: 18px; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.what, .close { flex: none; }
+.naming input, .naming textarea { display: block; width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; font: inherit; resize: none; }
+
 .readings { display: flex; gap: 8px; margin: 0; }
 .readings:empty { display: none; }
 .readings div { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; background: var(--ink); color: #fff; }
@@ -171,12 +183,12 @@ dialog::backdrop { background: #0b2620b3; }
   #bar button:not(.icon) { padding: 0 7px; font-size: .85rem; white-space: nowrap; }
   .group { gap: 4px; }
   #palette { flex-direction: row; border: 0; border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
-  #palette { gap: 3px; padding-inline: 4px; }
-  #palette button { flex: 1 0 32px; min-height: 52px; padding: 0 1px; place-items: center; touch-action: pan-x; -webkit-touch-callout: none; }
+  #palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: 3px; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+  #palette button { min-width: 0; min-height: 42px; padding: 0 1px; place-items: center; touch-action: none; -webkit-touch-callout: none; }
   #palette span { display: none; }
   /* Without the leads the drawing itself can be larger. */
   #palette .lead { display: none; }
-  #palette svg { width: 136%; margin-inline: -18%; height: 42px; }
+  #palette svg { width: 100%; height: 36px; }
   #panel { width: auto; max-height: 38dvh; border: 0; border-top: 1px solid var(--line); padding: 4px 10px 6px; gap: 6px; }
   .readings { gap: 6px; }
   .readings div { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 4px 6px; border-radius: 8px; }

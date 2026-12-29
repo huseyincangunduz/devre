@@ -5,10 +5,13 @@ const STUB = 20;
 /** Orthogonal paths for all wires: Map(wire id → [{x, y}, …]). */
 export function routeAll(doc) {
   const byId = new Map(doc.parts.map((p) => [p.id, p]));
-  const boxes = doc.parts.map(partBox).filter(Boolean);
-  // The value under a part is text only, so crossing it is merely discouraged.
-  const labels = doc.parts.filter((p) => partBox(p) && p.rot % 2 === 0 && !PARTS[p.type].hideReading)
-    .map((p) => { const b = partBox(p); return { x1: p.x - 45, x2: p.x + 45, y1: b.y2, y2: b.y2 + 24 }; });
+  const boxes = doc.parts.filter((p) => !PARTS[p.type].note).map(partBox).filter(Boolean); // notes never bend wires
+  // The value under a part and its name above are text only, so crossing them is merely discouraged.
+  const labels = doc.parts.filter((p) => partBox(p) && p.rot % 2 === 0 && !PARTS[p.type].hideReading).flatMap((p) => {
+    const b = partBox(p), half = (p.props.name?.length ?? 0) * 4;
+    const value = { x1: p.x - 45, x2: p.x + 45, y1: b.y2, y2: b.y2 + 24 };
+    return half ? [value, { x1: p.x - half, x2: p.x + half, y1: b.y1 - 24, y2: b.y1 }] : [value];
+  });
   const terminals = doc.parts.flatMap((p) => terminalsOf(p).map((_, k) => terminalPos(p, k)));
   const placed = [];
   const routes = new Map();

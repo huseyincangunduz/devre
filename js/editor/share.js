@@ -23,7 +23,7 @@ export async function encode(doc) {
   const index = new Map(doc.parts.map((p, k) => [p.id, k]));
   const p = doc.parts.map(({ type, x, y, rot, props }) => {
     const row = [type, x / GRID, y / GRID, rot];
-    if (Object.keys(props).length && type !== 'button') row.push(props);
+    if (Object.keys(props).length) row.push(props);
     return row;
   });
   const w = doc.wires.map(({ a, b, color }) => [index.get(a[0]), a[1], index.get(b[0]), b[1], color]);

@@ -96,7 +96,8 @@ export class Store {
   }
 
   rotate(id) {
-    if (this.part(id)) this.edit(() => { const p = this.part(id); p.rot = (p.rot + 1) % 4; });
+    const type = this.part(id)?.type;
+    if (type && !PARTS[type].note) this.edit(() => { const p = this.part(id); p.rot = (p.rot + 1) % 4; });
   }
 
   /** Turns a part around in place: wires stay put but meet the other terminal. */
@@ -114,6 +115,14 @@ export class Store {
     if (!p || p.props.closed === closed) return;
     p.props.closed = closed;
     this.refresh();
+  }
+
+  /** Live typing: one undo step until endMerge(). */
+  rename(id, text) {
+    this.edit(() => {
+      const { props } = this.part(id);
+      if (text) props.name = text; else delete props.name;
+    }, { merge: `name ${id}` });
   }
 
   toggleSwitch(id) { this.edit(() => { const { props } = this.part(id); props.closed = !props.closed; }); }

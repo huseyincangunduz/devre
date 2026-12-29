@@ -215,7 +215,7 @@ export class Input {
   }
 
   #key(e) {
-    if (e.target.closest?.('input, dialog')) return;
+    if (e.target.closest?.('input, textarea, dialog')) return;
     const { store } = this, key = e.key.toLowerCase();
     const done = () => e.preventDefault();
     if (e.ctrlKey || e.metaKey) {

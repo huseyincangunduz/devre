@@ -10,6 +10,7 @@ An electric circuit simulator for learning, right in the browser. Plain HTML, CS
 - Voltage and current on every part, and dots on the wires that speed up with the current
 - Plain explanations for short circuits, backwards LEDs, burned parts and more
 - Example circuits, and missions that check a solution by running the circuit
+- Labels on the canvas and names for parts
 - Share links that contain the circuit itself, with no account or server
 - Touch, mouse and keyboard support, in English and Turkish
 
